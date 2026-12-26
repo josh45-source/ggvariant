@@ -15,9 +15,10 @@ keeps all samples.}
 \item{pass_only}{Logical. If \code{TRUE} (default), only variants with \code{FILTER}
 equal to \code{"PASS"} or \code{"."} are retained.}
 
-\item{info_fields}{Not yet implemented; passing a non-\code{NULL} value aborts
-with an error. Reserved for future INFO field expansion. See
-\url{https://github.com/josh45-source/ggvariant/issues/2}.}
+\item{info_fields}{Character vector of INFO field IDs to expand into columns
+of the returned \code{gvf} object, or \code{"all"} to expand all INFO fields present
+in the file. \code{NULL} (default) adds no extra INFO columns (\code{ANN}/\code{CSQ}
+annotations are still parsed into \code{gene} and \code{consequence}).}
 }
 \value{
 A \code{gvf} (genomic variant frame) — a \code{data.frame} with columns:
@@ -32,6 +33,7 @@ A \code{gvf} (genomic variant frame) — a \code{data.frame} with columns:
 \item{consequence}{Variant consequence if ANN/CSQ INFO field is present}
 \item{gene}{Gene symbol if ANN/CSQ INFO field is present}
 }
+Additional columns are appended when \code{info_fields} is non-\code{NULL}.
 }
 \description{
 Parses a standard VCF (v4.x) file and returns a tidy \code{data.frame} (a

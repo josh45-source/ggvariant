@@ -79,12 +79,24 @@ test_that("plot_variant_spectrum errors on non-NULL genome", {
   )
 })
 
-test_that("read_vcf errors on non-NULL info_fields", {
+test_that("read_vcf expands info_fields on example VCF", {
+  vcf_path <- system.file("extdata", "example.vcf", package = "ggvariant")
+  skip_if(!nzchar(vcf_path))
+  vf <- read_vcf(vcf_path, info_fields = "ANN")
+  expect_true("ANN" %in% colnames(vf))
+  expect_type(vf$ANN, "character")
+  expect_true(all(grepl("TP53", vf$ANN[vf$gene == "TP53"])))
+
+  vf_all <- read_vcf(vcf_path, info_fields = "all")
+  expect_equal(vf_all, vf)
+})
+
+test_that("read_vcf errors on non-character info_fields", {
   vcf_path <- system.file("extdata", "example.vcf", package = "ggvariant")
   skip_if(!nzchar(vcf_path))
   expect_error(
-    read_vcf(vcf_path, info_fields = "AF"),
-    regexp = "not yet implemented"
+    read_vcf(vcf_path, info_fields = 123),
+    regexp = "character vector"
   )
 })
 
