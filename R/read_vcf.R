@@ -10,9 +10,10 @@
 #'   keeps all samples.
 #' @param pass_only Logical. If `TRUE` (default), only variants with `FILTER`
 #'   equal to `"PASS"` or `"."` are retained.
-#' @param info_fields Not yet implemented; passing a non-`NULL` value aborts
-#'   with an error. Reserved for future INFO field expansion. See
-#'   <https://github.com/josh45-source/ggvariant/issues/2>.
+#' @param info_fields Character vector of INFO field IDs to expand into columns
+#'   of the returned `gvf` object, or `"all"` to expand all INFO fields present
+#'   in the file. `NULL` (default) adds no extra INFO columns (`ANN`/`CSQ`
+#'   annotations are still parsed into `gene` and `consequence`).
 #'
 #' @return A `gvf` (genomic variant frame) — a `data.frame` with columns:
 #'   \describe{
@@ -26,6 +27,7 @@
 #'     \item{consequence}{Variant consequence if ANN/CSQ INFO field is present}
 #'     \item{gene}{Gene symbol if ANN/CSQ INFO field is present}
 #'   }
+#'   Additional columns are appended when `info_fields` is non-`NULL`.
 #'
 #' @examples
 #' vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
@@ -54,14 +56,7 @@ read_vcf <- function(path,
                      pass_only  = TRUE,
                      info_fields = NULL) {
 
-  if (!is.null(info_fields)) {
-    cli::cli_abort(c(
-      "INFO field expansion is not yet implemented.",
-      "i" = "{.arg info_fields} is currently ignored.",
-      "i" = "Track progress at \\
-             {.url https://github.com/josh45-source/ggvariant/issues/2}."
-    ))
-  }
+  info_fields <- .validate_info_fields(info_fields)
 
   if (!file.exists(path))
     cli::cli_abort("File not found: {.file {path}}.")
@@ -71,10 +66,15 @@ read_vcf <- function(path,
   lines <- .read_vcf_lines(path)
   header_lines <- grep("^#", lines, value = TRUE)
   data_lines   <- lines[!grepl("^#", lines)]
+  info_types   <- if (!is.null(info_fields)) .parse_info_header(header_lines) else character(0)
 
   if (length(data_lines) == 0L) {
     cli::cli_warn("VCF file contains no variant records.")
-    return(.empty_gvf())
+    out <- .empty_gvf()
+    if (!is.null(info_fields)) {
+      out <- .expand_info_fields(out, character(), info_fields, info_types)
+    }
+    return(out)
   }
 
   # Parse sample names from #CHROM header
@@ -136,6 +136,9 @@ read_vcf <- function(path,
   # Expand ANN/CSQ if present
   if ("INFO" %in% colnames(df)) {
     out <- .parse_ann_csq(out, df$INFO)
+    if (!is.null(info_fields)) {
+      out <- .expand_info_fields(out, df$INFO, info_fields, info_types)
+    }
   }
 
   # Pivot samples (if FORMAT/GT columns present)
@@ -324,6 +327,201 @@ coerce_variants <- function(x,
   out$gene[is.na(out$gene)] <- gene[is.na(out$gene)]
   out$consequence <- ifelse(!is.na(csq), csq, out$consequence)
   out
+}
+
+.validate_info_fields <- function(info_fields) {
+  if (is.null(info_fields)) return(NULL)
+  if (!is.character(info_fields)) {
+    cli::cli_abort(
+      "{.arg info_fields} must be a character vector or {.code NULL}, \\
+       not {.cls {class(info_fields)}}."
+    )
+  }
+  fields <- unique(info_fields[!is.na(info_fields) & nzchar(info_fields)])
+  if (length(fields) == 0L) return(NULL)
+  fields
+}
+
+.parse_info_header <- function(header_lines) {
+  info_lines <- header_lines[grepl("^##INFO=<", header_lines)]
+  if (length(info_lines) == 0L) return(character(0))
+  # Strip quoted strings (such as Description="...") before extracting ID/Type
+  # so commas or key=value text inside descriptions cannot interfere.
+  stripped <- gsub('"([^"\\\\]|\\\\.)*"', '""', info_lines, perl = TRUE)
+  ids   <- .extract_header_attr(stripped, "ID")
+  types <- .extract_header_attr(stripped, "Type")
+  valid <- !is.na(ids) & nzchar(ids)
+  stats::setNames(types[valid], ids[valid])
+}
+
+.extract_header_attr <- function(lines, attr_name) {
+  pattern <- paste0("(?:^|<|,)", attr_name, "=([^,>]+)")
+  m <- regexpr(pattern, lines, perl = TRUE)
+  out <- rep(NA_character_, length(lines))
+  mask <- !is.na(m) & m != -1L
+  if (any(mask)) {
+    matched <- regmatches(lines, m)
+    out[mask] <- sub(paste0("^.*?", attr_name, "="), "", matched)
+  }
+  out
+}
+
+.expand_info_fields <- function(out, info_vec, info_fields,
+                                info_types = character(0)) {
+  n <- nrow(out)
+  expand_all <- "all" %in% info_fields
+  explicit_fields <- setdiff(info_fields, "all")
+
+  if (n == 0L) {
+    for (k in explicit_fields) {
+      col_name <- .resolve_info_col_name(k, colnames(out))
+      out[[col_name]] <- .empty_info_col(unname(info_types[k]))
+    }
+    return(out)
+  }
+
+  tokens    <- strsplit(info_vec, ";", fixed = TRUE)
+  lens      <- lengths(tokens)
+  row_idx   <- rep.int(seq_len(n), lens)
+  flat_toks <- unlist(tokens, use.names = FALSE)
+
+  eq_pos <- regexpr("=", flat_toks, fixed = TRUE)
+  has_eq <- !is.na(eq_pos) & eq_pos > 0L
+
+  keys <- flat_toks
+  if (any(has_eq)) {
+    keys[has_eq] <- substr(flat_toks[has_eq], 1L, eq_pos[has_eq] - 1L)
+  }
+  vals <- rep(NA_character_, length(flat_toks))
+  if (any(has_eq)) {
+    vals[has_eq] <- substr(
+      flat_toks[has_eq],
+      eq_pos[has_eq] + 1L,
+      nchar(flat_toks[has_eq])
+    )
+  }
+
+  valid_tok <- !is.na(keys) & keys != "." & nzchar(keys)
+  keys    <- keys[valid_tok]
+  vals    <- vals[valid_tok]
+  has_eq  <- has_eq[valid_tok]
+  row_idx <- row_idx[valid_tok]
+
+  if (expand_all) {
+    observed_keys <- unique(keys)
+    hdr_keys <- intersect(names(info_types), observed_keys)
+    target_keys <- unique(c(hdr_keys, observed_keys, explicit_fields))
+  } else {
+    target_keys <- explicit_fields
+  }
+
+  if (length(target_keys) == 0L) return(out)
+
+  na_info <- is.na(info_vec)
+  for (k in target_keys) {
+    col_name <- .resolve_info_col_name(k, colnames(out))
+    sel <- which(keys == k)
+    r <- row_idx[sel]
+    if (anyDuplicated(r)) {
+      keep <- !duplicated(r)
+      sel <- sel[keep]
+      r <- r[keep]
+    }
+
+    htype <- unname(info_types[k])
+    is_flag <- identical(htype, "Flag") ||
+      (is.na(htype) && length(sel) > 0L && !any(has_eq[sel]))
+
+    if (is_flag) {
+      col <- rep(FALSE, n)
+      col[na_info] <- NA
+      if (length(sel) > 0L) {
+        flag_vals <- rep(TRUE, length(sel))
+        eq_sel <- has_eq[sel]
+        if (any(eq_sel)) {
+          flag_vals[eq_sel] <- !(tolower(vals[sel[eq_sel]]) %in%
+            c("0", "false", "f", "."))
+        }
+        col[r] <- flag_vals
+      }
+    } else {
+      col <- rep(NA_character_, n)
+      if (length(sel) > 0L) {
+        v <- vals[sel]
+        v[v == "." | !nzchar(v)] <- NA_character_
+        col[r] <- v
+      }
+      col <- .coerce_info_column(col, htype)
+    }
+
+    out[[col_name]] <- col
+  }
+
+  out
+}
+
+.resolve_info_col_name <- function(key, existing_cols) {
+  if (!key %in% existing_cols) return(key)
+  candidate <- paste0("info_", key)
+  while (candidate %in% existing_cols) {
+    candidate <- paste0("info_", candidate)
+  }
+  cli::cli_warn(
+    "INFO field {.val {key}} collides with an existing {.cls gvf} column; \\
+     storing as {.val {candidate}}."
+  )
+  candidate
+}
+
+.empty_info_col <- function(htype) {
+  if (identical(htype, "Flag"))    return(logical())
+  if (identical(htype, "Integer")) return(integer())
+  if (identical(htype, "Float"))   return(numeric())
+  character()
+}
+
+.coerce_info_column <- function(vals, header_type = NA_character_) {
+  non_na <- vals[!is.na(vals)]
+
+  if (identical(header_type, "Integer")) {
+    if (length(non_na) == 0L) return(rep(NA_integer_, length(vals)))
+    if (all(grepl("^-?[0-9]+$", non_na))) return(.to_integer_or_numeric(vals))
+    return(vals)
+  }
+
+  if (identical(header_type, "Float")) {
+    if (length(non_na) == 0L) return(rep(NA_real_, length(vals)))
+    if (all(.is_numeric_string(non_na) | grepl("^(?:[+-]?Inf|NaN)$", non_na))) {
+      return(as.numeric(vals))
+    }
+    return(vals)
+  }
+
+  if (header_type %in% c("String", "Character")) {
+    return(vals)
+  }
+
+  if (length(non_na) == 0L) return(vals)
+  if (all(grepl("^-?(?:0|[1-9][0-9]*)$", non_na))) {
+    return(.to_integer_or_numeric(vals))
+  }
+  if (all(.is_numeric_string(non_na))) {
+    return(as.numeric(vals))
+  }
+  vals
+}
+
+.to_integer_or_numeric <- function(vals) {
+  parsed <- suppressWarnings(as.integer(vals))
+  if (!any(is.na(parsed) & !is.na(vals))) return(parsed)
+  as.numeric(vals)
+}
+
+.is_numeric_string <- function(x) {
+  grepl(
+    "^-?(?:(?:0|[1-9][0-9]*)(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$",
+    x
+  )
 }
 
 .pivot_samples <- function(out, df, sample_names_all, keep_samples) {
