@@ -1,3 +1,35 @@
+# ggvariant (development version)
+
+## New features
+
+* `read_vcf()` gains INFO field expansion: `info_fields` takes the names of
+  INFO fields to add as columns, or `"all"` (#2, thanks to M-Colley, #4).
+  Fields declared `Number=A` are split so that each row of a multi-allelic site
+  holds the value for its own allele.
+
+## Bug fixes
+
+These change the result of `read_vcf()` on the files described. If you have
+used multi-allelic VCFs, VCFs without a `GT` field, or VEP output with a custom
+field order, please re-run your analysis.
+
+* `read_vcf()` no longer attaches every allele of a multi-allelic site to every
+  sample with a non-reference genotype. Each sample now gets only the alleles
+  in its own genotype (#5).
+* `read_vcf()` now matches `ANN`/`CSQ` annotations to the ALT allele they
+  describe, and reads the subfield order from the header instead of assuming
+  it. bcftools `BCSQ` fields are no longer misread as `CSQ`, and empty gene
+  symbols become `NA` (#6).
+* `read_vcf()` no longer marks every sample as carrying a record that has no
+  `GT` field, as in Strelka somatic calls. Such records are kept once with
+  `sample = NA`, and a warning is given (#7).
+* `read_vcf(samples = )` now errors on sample names that are not in the file,
+  instead of ignoring the filter.
+* `read_vcf()` returns an empty `gvf` with a warning when no record passes the
+  filter, instead of failing with a base R error. Records with no ALT allele
+  are dropped, and symbolic alleles such as `<DEL>` are no longer classified by
+  the length of their name (#8).
+
 # ggvariant 0.2.0
 
 ## New features

@@ -74,7 +74,8 @@ test_that("read_vcf carries expanded INFO fields across samples and multi-alleli
   expect_equal(nrow(vf), 3L)
   expect_identical(vf$sample, c("S1", "S2", "S2"))
   expect_identical(vf$DP, c(20L, 40L, 40L))
-  expect_identical(vf$AF, c("0.3", "0.1,0.2", "0.1,0.2"))
+  # AF is declared Number=A, so each row gets the value of its own allele
+  expect_equal(vf$AF, c(0.3, 0.1, 0.2))
 })
 
 test_that("read_vcf handles absent fields, core column collisions, and empty VCFs", {

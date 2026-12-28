@@ -10,7 +10,7 @@ read_vcf(path, samples = NULL, pass_only = TRUE, info_fields = NULL)
 \item{path}{Path to a \code{.vcf} or \code{.vcf.gz} file.}
 
 \item{samples}{Character vector of sample names to retain. \code{NULL} (default)
-keeps all samples.}
+keeps all samples. Names that are not in the VCF header are an error.}
 
 \item{pass_only}{Logical. If \code{TRUE} (default), only variants with \code{FILTER}
 equal to \code{"PASS"} or \code{"."} are retained.}
@@ -18,7 +18,9 @@ equal to \code{"PASS"} or \code{"."} are retained.}
 \item{info_fields}{Character vector of INFO field IDs to expand into columns
 of the returned \code{gvf} object, or \code{"all"} to expand all INFO fields present
 in the file. \code{NULL} (default) adds no extra INFO columns (\code{ANN}/\code{CSQ}
-annotations are still parsed into \code{gene} and \code{consequence}).}
+annotations are still parsed into \code{gene} and \code{consequence}). At
+multi-allelic sites, fields declared \code{Number=A} in the header (such as
+\code{AF}) are split so that each row holds the value for its own ALT allele.}
 }
 \value{
 A \code{gvf} (genomic variant frame) — a \code{data.frame} with columns:
@@ -29,7 +31,8 @@ A \code{gvf} (genomic variant frame) — a \code{data.frame} with columns:
 \item{alt}{Alternate allele (multi-allelic sites are split into rows)}
 \item{qual}{QUAL score (numeric)}
 \item{filter}{FILTER field}
-\item{sample}{Sample name (NA for single-sample VCFs without GT field)}
+\item{sample}{Sample carrying the allele (NA if the VCF has no samples,
+or the record has no GT field to say which samples carry it)}
 \item{consequence}{Variant consequence if ANN/CSQ INFO field is present}
 \item{gene}{Gene symbol if ANN/CSQ INFO field is present}
 }
@@ -40,6 +43,21 @@ Parses a standard VCF (v4.x) file and returns a tidy \code{data.frame} (a
 \code{gvf} object) that all \code{ggvariant} plotting functions accept. For users
 who already have variant data in a plain \code{data.frame} or \code{tibble}, see
 \code{\link[=coerce_variants]{coerce_variants()}}.
+}
+\details{
+\strong{Multi-allelic sites} are split into one row per ALT allele. A sample is
+attached to a row only if its genotype contains that specific allele.
+
+\strong{Annotations.} The order of the \code{ANN}/\code{CSQ} subfields is read from the
+\verb{##INFO} header line, falling back to the SnpEff/VEP default order. Each row
+takes the first annotation listed for its own ALT allele.
+
+\strong{Records without genotypes.} Some callers (e.g. Strelka somatic calls)
+write sample columns without a \code{GT} field. Those records do not say which
+samples carry the variant, so they are kept once with \code{sample = NA} and a
+warning is given.
+
+Records with no alternate allele (\code{ALT} of \code{"."}) are dropped.
 }
 \examples{
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
@@ -64,7 +82,7 @@ Predictor. \emph{Genome Biology}, 17(1), 122.
 \seealso{
 \code{\link[=coerce_variants]{coerce_variants()}}, \code{\link[=plot_lollipop]{plot_lollipop()}}, \code{\link[=plot_consequence_summary]{plot_consequence_summary()}}
 
-Other ggvariant input: 
-\code{\link{coerce_variants}()}
+Other ggvariant input:
+\code{\link[=coerce_variants]{coerce_variants()}}
 }
 \concept{ggvariant input}
