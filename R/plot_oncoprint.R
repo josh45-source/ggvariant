@@ -48,8 +48,9 @@
 #'   full breakdown of consequence types, `plot_oncoprint()` only
 #'   distinguishes `missense_variant`, `stop_gained`, `frameshift_variant`,
 #'   `synonymous_variant`, and `Multi_Hit` by colour (plus their common MAF/
-#'   SnpEff aliases, e.g. `Missense_Mutation`); every other consequence term
-#'   is shown under `"Other"` rather than being dropped.
+#'   SnpEff aliases, e.g. `Missense_Mutation` or `Frame_Shift_Del`); every
+#'   other consequence term is shown under `"Other"`, and a missing one under
+#'   `"Unknown"`, rather than being dropped.
 #' @param interactive Logical. Returns a `plotly` object if `TRUE`.
 #'
 #' @return A `ggplot` object (or a `plotly` object when `interactive = TRUE`).
@@ -103,20 +104,23 @@ plot_oncoprint <- function(variants,
     cli::cli_abort("Specify only one of {.arg top_n} or {.arg genes}, not both.")
   if (is.null(top_n) && is.null(genes)) top_n <- 10L
 
-  variants <- .prepare_variants(variants)
+  variants <- .prepare_variants(variants, required = character())
   if (!all(c("gene", "sample") %in% colnames(variants)))
     cli::cli_abort(
       "{.arg variants} must have {.val gene} and {.val sample} columns."
     )
 
-  variants <- variants[!is.na(variants$gene) & !is.na(variants$sample), ,
-                        drop = FALSE]
+  variants <- .ensure_consequence(variants)
+
+  variants <- .drop_unassigned(variants)
+  variants <- variants[!is.na(variants$gene), , drop = FALSE]
 
   all_samples <- sort(unique(variants$sample))
   sample_universe <- if (!is.null(samples)) intersect(samples, all_samples) else
     all_samples
   if (length(sample_universe) == 0)
     cli::cli_abort("No samples remaining after filtering.")
+  .warn_unknown_samples(setdiff(samples, all_samples))
 
   variants <- variants[variants$sample %in% sample_universe, , drop = FALSE]
 
@@ -134,11 +138,8 @@ plot_oncoprint <- function(variants,
     gene_order, sample_universe
   )
 
-  cells <- .oncoprint_cells(variants, gene_order, sample_order)
-
-  pal <- palette %||% .consequence_palette()
-  if (!"Multi_Hit" %in% names(pal)) pal <- c(pal, Multi_Hit = "grey15")
-  if (!"Other" %in% names(pal)) pal <- c(pal, Other = "#7F7F7F")
+  cells <- .oncoprint_cells(variants, gene_order, sample_order, palette)
+  pal   <- .resolve_palette(palette, extra = c(Multi_Hit = "grey15"))
 
   n_genes  <- length(gene_order)
   y_breaks <- rev(seq_len(n_genes))
@@ -233,7 +234,8 @@ plot_waterfall <- plot_oncoprint
   sample_universe[order(-score, sample_universe)]
 }
 
-.oncoprint_cells <- function(variants, gene_order, sample_order) {
+.oncoprint_cells <- function(variants, gene_order, sample_order,
+                             palette = NULL) {
   sub  <- variants[variants$gene %in% gene_order &
                     variants$sample %in% sample_order, , drop = FALSE]
   full <- expand.grid(gene = gene_order, sample = sample_order,
@@ -250,8 +252,7 @@ plot_waterfall <- plot_oncoprint
       stringsAsFactors = FALSE
     )
     hits$label <- ifelse(hits$n > 1L, "Multi_Hit",
-                          .standardise_consequence(hits$consequence,
-                                                    known = .oncoprint_known_consequences()))
+                          .oncoprint_label(hits$consequence, palette))
     full$key   <- paste(full$gene, full$sample, sep = "\r")
     full$label <- hits$label[match(full$key, hits$key)]
     full$key   <- NULL

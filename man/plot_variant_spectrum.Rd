@@ -17,9 +17,9 @@ plot_variant_spectrum(
 }
 \arguments{
 \item{variants}{A \code{gvf} object or compatible \code{data.frame} containing SNVs.
-Indels are automatically excluded.}
+Indels and alleles other than A, C, G and T are excluded.}
 
-\item{sample}{Character. Sample name to filter on. \code{NULL} uses all variants
+\item{sample}{Character. Sample name(s) to filter on. \code{NULL} uses all variants
 pooled (or facets by sample if \code{facet_by_sample = TRUE}).}
 
 \item{context}{Logical. 96-trinucleotide context bars are not yet
@@ -76,10 +76,10 @@ processes. \emph{Genome Medicine}, 10(1), 33.
 \seealso{
 \code{\link[=plot_lollipop]{plot_lollipop()}}, \code{\link[=plot_consequence_summary]{plot_consequence_summary()}}, \code{\link[=gv_palette]{gv_palette()}}
 
-Other ggvariant plots: 
-\code{\link{plot_consequence_summary}()},
-\code{\link{plot_lollipop}()},
-\code{\link{plot_oncoprint}()},
-\code{\link{plot_tmb}()}
+Other ggvariant plots:
+\code{\link[=plot_consequence_summary]{plot_consequence_summary()}},
+\code{\link[=plot_lollipop]{plot_lollipop()}},
+\code{\link[=plot_oncoprint]{plot_oncoprint()}},
+\code{\link[=plot_tmb]{plot_tmb()}}
 }
 \concept{ggvariant plots}

@@ -18,7 +18,7 @@ plot_consequence_summary(
 \arguments{
 \item{variants}{A \code{gvf} object from \code{\link[=read_vcf]{read_vcf()}} or \code{\link[=coerce_variants]{coerce_variants()}},
 or any \code{data.frame} with columns \code{pos}, \code{consequence}, and optionally
-\code{gene} and \code{sample}.}
+\code{gene}, \code{sample}, \code{ref} and \code{alt}.}
 
 \item{samples}{Character vector of sample names to include. \code{NULL} (default)
 uses all samples. Ignored if there is no \code{sample} column.}
@@ -32,8 +32,8 @@ total variant count. Default \code{10}.}
 \item{position}{\code{"stack"} (default) or \code{"fill"} (proportional) or
 \code{"dodge"}.}
 
-\item{palette}{Named character vector of colours for each consequence/sample
-category. \code{NULL} uses the built-in \code{ggvariant} palette.}
+\item{palette}{Named character vector of colours keyed by consequence.
+\code{NULL} uses the built-in \code{gv_palette("consequence")}.}
 
 \item{flip}{Logical. If \code{TRUE}, flips coordinates for horizontal bars.
 Default \code{FALSE}.}
@@ -65,10 +65,10 @@ plot_consequence_summary(variants, group_by = "gene", top_n = 10)
 \seealso{
 \code{\link[=plot_lollipop]{plot_lollipop()}}, \code{\link[=plot_variant_spectrum]{plot_variant_spectrum()}}, \code{\link[=gv_palette]{gv_palette()}}
 
-Other ggvariant plots: 
-\code{\link{plot_lollipop}()},
-\code{\link{plot_oncoprint}()},
-\code{\link{plot_tmb}()},
-\code{\link{plot_variant_spectrum}()}
+Other ggvariant plots:
+\code{\link[=plot_lollipop]{plot_lollipop()}},
+\code{\link[=plot_oncoprint]{plot_oncoprint()}},
+\code{\link[=plot_tmb]{plot_tmb()}},
+\code{\link[=plot_variant_spectrum]{plot_variant_spectrum()}}
 }
 \concept{ggvariant plots}

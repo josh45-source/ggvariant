@@ -12,7 +12,8 @@ gv_palette(type = c("consequence", "spectrum", "domain"), n = 8L)
 \item{n}{Integer. For \code{"domain"}, the number of colours to generate.}
 }
 \value{
-A named character vector of hex colour codes.
+A character vector of hex colour codes, named for \code{"consequence"}
+and \code{"spectrum"}.
 }
 \description{
 Access the built-in colour palettes used by \code{ggvariant} plot functions.

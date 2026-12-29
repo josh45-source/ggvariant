@@ -19,24 +19,28 @@ plot_lollipop(
 \arguments{
 \item{variants}{A \code{gvf} object from \code{\link[=read_vcf]{read_vcf()}} or \code{\link[=coerce_variants]{coerce_variants()}},
 or any \code{data.frame} with columns \code{pos}, \code{consequence}, and optionally
-\code{gene} and \code{sample}.}
+\code{gene}, \code{sample}, \code{ref} and \code{alt}.}
 
 \item{gene}{Character. Gene to filter on. If \code{NULL} and \code{variants} contains
 a \code{gene} column, the most-mutated gene is chosen automatically.}
 
 \item{domains}{A \code{data.frame} with columns \code{name}, \code{start}, \code{end} (amino
-acid positions) for domain annotation. \code{NULL} (default) omits domains.}
+acid positions) for domain annotation. \code{NULL} (default) omits domains.
+They must be on the same scale as \code{pos}: domains that lie entirely away
+from the variants, such as amino acid domains on genomic positions, are
+left out with a warning.}
 
 \item{color_by}{Column name to use for dot colour. Default \code{"consequence"}.
 Set to \code{"sample"} to colour by sample instead.}
 
-\item{palette}{Named character vector of colours for each consequence/sample
-category. \code{NULL} uses the built-in \code{ggvariant} palette.}
+\item{palette}{Named character vector of colours for each category of
+\code{color_by}. \code{NULL} uses the built-in consequence palette, or generates one
+colour per category for any other column.}
 
 \item{protein_length}{Integer. Total length of the protein in amino acids,
-used to scale the x-axis. If \code{NULL} (default), inferred from \code{max(pos)}
-and the x-axis is labelled "Genomic position", since \code{pos} is assumed to
-be a raw genomic coordinate. Supplying \code{protein_length} is taken as a
+used to scale the x-axis. If \code{NULL} (default), the x-axis covers the range
+of the variants and is labelled "Genomic position", since \code{pos} is assumed
+to be a raw genomic coordinate. Supplying \code{protein_length} is taken as a
 signal that \code{pos} has already been rescaled to protein coordinates (as
 in the \verb{@examples} below), and labels the x-axis "Amino acid position"
 instead.}
@@ -72,13 +76,19 @@ plot_lollipop(variants)
 # Specific gene
 plot_lollipop(variants, gene = "TP53")
 
-# With domain annotation
+# With domain annotation: variants and domains in amino acid positions
+tp53 <- data.frame(
+  gene        = "TP53",
+  pos         = c(175, 213, 248, 273),
+  consequence = c("missense_variant", "stop_gained",
+                  "missense_variant", "missense_variant")
+)
 tp53_domains <- data.frame(
   name  = c("Transactivation", "DNA-binding", "Tetramerization"),
   start = c(1, 102, 323),
   end   = c(67, 292, 356)
 )
-plot_lollipop(variants, gene = "TP53", domains = tp53_domains)
+plot_lollipop(tp53, domains = tp53_domains, protein_length = 393)
 
 }
 \references{
@@ -90,10 +100,10 @@ D523-D534. \doi{10.1093/nar/gkae997}
 \code{\link[=plot_consequence_summary]{plot_consequence_summary()}}, \code{\link[=plot_variant_spectrum]{plot_variant_spectrum()}},
 \code{\link[=gv_palette]{gv_palette()}}
 
-Other ggvariant plots: 
-\code{\link{plot_consequence_summary}()},
-\code{\link{plot_oncoprint}()},
-\code{\link{plot_tmb}()},
-\code{\link{plot_variant_spectrum}()}
+Other ggvariant plots:
+\code{\link[=plot_consequence_summary]{plot_consequence_summary()}},
+\code{\link[=plot_oncoprint]{plot_oncoprint()}},
+\code{\link[=plot_tmb]{plot_tmb()}},
+\code{\link[=plot_variant_spectrum]{plot_variant_spectrum()}}
 }
 \concept{ggvariant plots}

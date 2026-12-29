@@ -6,6 +6,8 @@
 #' @inheritParams plot_lollipop
 #' @param samples Character vector of sample names to include. `NULL` (default)
 #'   uses all samples. Ignored if there is no `sample` column.
+#' @param palette Named character vector of colours keyed by consequence.
+#'   `NULL` uses the built-in `gv_palette("consequence")`.
 #' @param group_by `"consequence"` (default) stacks bars by consequence per
 #'   sample; `"gene"` stacks by gene per consequence.
 #' @param top_n Integer. For `group_by = "gene"`, show only the top N genes by
@@ -44,26 +46,24 @@ plot_consequence_summary <- function(variants,
 
   group_by <- match.arg(group_by)
   position <- match.arg(position)
-  variants <- .prepare_variants(variants)
+  variants <- .prepare_variants(variants, required = character())
+  variants <- .ensure_consequence(variants)
+  variants <- .filter_samples(variants, samples)
+  if (nrow(variants) == 0)
+    cli::cli_abort("No variants to plot.")
 
-  if (!is.null(samples) && "sample" %in% colnames(variants))
-    variants <- variants[variants$sample %in% samples, ]
-
-  pal <- palette %||% .consequence_palette()
-  if (!"Other" %in% names(pal)) pal <- c(pal, Other = "#7F7F7F")
+  pal <- .resolve_palette(palette)
+  # Standardise before counting, so that labels which merge are counted together
+  variants$consequence <- .consequence_label(variants$consequence,
+                                             palette = palette)
 
   if (group_by == "consequence") {
     # X = sample (or "All" if no sample column), fill = consequence
     if (!"sample" %in% colnames(variants) || all(is.na(variants$sample))) {
       variants$sample <- "All variants"
     }
-    counts <- aggregate(
-      pos ~ sample + consequence,
-      data    = variants,
-      FUN     = length
-    )
-    colnames(counts)[3] <- "n"
-    counts$consequence  <- .standardise_consequence(counts$consequence)
+    counts <- .count_variants(.drop_unassigned(variants),
+                              c("sample", "consequence"))
 
     # Order samples by total count
     sample_order <- names(sort(tapply(counts$n, counts$sample, sum),
@@ -82,13 +82,8 @@ plot_consequence_summary <- function(variants,
     if (!"gene" %in% colnames(variants) || all(is.na(variants$gene))) {
       cli::cli_abort("No {.val gene} column found; cannot use {.code group_by = 'gene'}.")
     }
-    counts <- aggregate(
-      pos ~ gene + consequence,
-      data = variants[!is.na(variants$gene), ],
-      FUN  = length
-    )
-    colnames(counts)[3] <- "n"
-    counts$consequence  <- .standardise_consequence(counts$consequence)
+    counts <- .count_variants(variants[!is.na(variants$gene), ],
+                              c("gene", "consequence"))
 
     gene_totals  <- sort(tapply(counts$n, counts$gene, sum), decreasing = TRUE)
     top_genes    <- names(gene_totals)[seq_len(min(top_n, length(gene_totals)))]
@@ -140,8 +135,8 @@ plot_consequence_summary <- function(variants,
 #'
 #' @inheritParams plot_lollipop
 #' @param variants A `gvf` object or compatible `data.frame` containing SNVs.
-#'   Indels are automatically excluded.
-#' @param sample Character. Sample name to filter on. `NULL` uses all variants
+#'   Indels and alleles other than A, C, G and T are excluded.
+#' @param sample Character. Sample name(s) to filter on. `NULL` uses all variants
 #'   pooled (or facets by sample if `facet_by_sample = TRUE`).
 #' @param context Logical. 96-trinucleotide context bars are not yet
 #'   implemented; passing `TRUE` aborts with an error. Default `FALSE`, which
@@ -209,19 +204,21 @@ plot_variant_spectrum <- function(variants,
     ))
   }
 
-  variants <- .prepare_variants(variants)
+  variants <- .prepare_variants(variants, required = c("ref", "alt"))
+  variants <- .filter_samples(variants, sample)
 
-  # Keep SNVs only
-  snvs <- variants[nchar(variants$ref) == 1 & nchar(variants$alt) == 1 &
-                   !is.na(variants$ref) & !is.na(variants$alt), ]
+  # Keep SNVs only. Single-character placeholders ("-", "*", ".", "N") are not
+  # substitutions.
+  variants$ref <- toupper(variants$ref)
+  variants$alt <- toupper(variants$alt)
+  bases <- c("A", "C", "G", "T")
+  snvs  <- variants[variants$ref %in% bases & variants$alt %in% bases &
+                      variants$ref != variants$alt, ]
   n_dropped <- nrow(variants) - nrow(snvs)
   if (n_dropped > 0)
     cli::cli_inform("Excluded {n_dropped} non-SNV record{?s} from spectrum plot.")
   if (nrow(snvs) == 0)
     cli::cli_abort("No SNVs remaining after filtering.")
-
-  if (!is.null(sample) && "sample" %in% colnames(snvs))
-    snvs <- snvs[snvs$sample == sample, ]
 
   # Classify substitution class (pyrimidine-normalised)
   snvs$subst <- .classify_substitution(snvs$ref, snvs$alt)
@@ -229,15 +226,14 @@ plot_variant_spectrum <- function(variants,
   pal <- palette %||% .spectrum_palette()
 
   # Aggregate
+  if (facet_by_sample && "sample" %in% colnames(snvs)) {
+    if (all(is.na(snvs$sample))) snvs$sample <- "All variants"
+    snvs <- .drop_unassigned(snvs)
+  }
   group_vars <- if (facet_by_sample && "sample" %in% colnames(snvs))
     c("sample", "subst") else "subst"
 
-  counts <- aggregate(
-    pos ~ .,
-    data = snvs[, c(group_vars, "pos"), drop = FALSE],
-    FUN  = length
-  )
-  colnames(counts)[ncol(counts)] <- "n"
+  counts <- .count_variants(snvs, group_vars)
 
   if (normalize) {
     if ("sample" %in% group_vars) {
@@ -265,6 +261,7 @@ plot_variant_spectrum <- function(variants,
          )) +
     ggplot2::geom_col(width = 0.7, show.legend = FALSE) +
     ggplot2::scale_fill_manual(values = pal, drop = FALSE) +
+    ggplot2::scale_x_discrete(drop = FALSE) +
     ggplot2::scale_y_continuous(
       expand = ggplot2::expansion(mult = c(0, 0.05)),
       labels = if (normalize) scales::percent_format(accuracy = 1) else scales::comma

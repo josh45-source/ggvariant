@@ -15,7 +15,7 @@ plot_tmb(
 }
 \arguments{
 \item{variants}{A \code{gvf} object from \code{\link[=read_vcf]{read_vcf()}} or \code{\link[=coerce_variants]{coerce_variants()}},
-or any \code{data.frame} with \code{sample} and \code{pos} columns.}
+or any \code{data.frame} with a \code{sample} column and one row per mutation.}
 
 \item{samples}{Character vector of sample names to include. \code{NULL}
 (default) uses every sample present in \code{variants}.}
@@ -70,10 +70,10 @@ mutational burden. \emph{Genome Medicine}, 9(1), 34.
 \seealso{
 \code{\link[=plot_oncoprint]{plot_oncoprint()}}, \code{\link[=gv_palette]{gv_palette()}}
 
-Other ggvariant plots: 
-\code{\link{plot_consequence_summary}()},
-\code{\link{plot_lollipop}()},
-\code{\link{plot_oncoprint}()},
-\code{\link{plot_variant_spectrum}()}
+Other ggvariant plots:
+\code{\link[=plot_consequence_summary]{plot_consequence_summary()}},
+\code{\link[=plot_lollipop]{plot_lollipop()}},
+\code{\link[=plot_oncoprint]{plot_oncoprint()}},
+\code{\link[=plot_variant_spectrum]{plot_variant_spectrum()}}
 }
 \concept{ggvariant plots}

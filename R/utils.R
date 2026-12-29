@@ -10,7 +10,8 @@
 #' @param type One of `"consequence"` (default), `"spectrum"`, or `"domain"`.
 #' @param n Integer. For `"domain"`, the number of colours to generate.
 #'
-#' @return A named character vector of hex colour codes.
+#' @return A character vector of hex colour codes, named for `"consequence"`
+#'   and `"spectrum"`.
 #'
 #' @examples
 #' gv_palette("consequence")
@@ -78,6 +79,10 @@ theme_ggvariant <- function(base_size = 12, base_family = "") {
     "stop_gained"              = "#800026",
     "Nonsense_Mutation"        = "#800026",
     "stop_lost"                = "#BD0026",
+    "start_lost"               = "#CE1256",
+    "splice_donor_variant"     = "#54278F",
+    "splice_acceptor_variant"  = "#756BB1",
+    "splice_region_variant"    = "#CBC9E2",
     "splice_site_variant"      = "#9E9AC8",
     "Splice_Site"              = "#9E9AC8",
     "inframe_insertion"        = "#6BAED6",
@@ -91,7 +96,8 @@ theme_ggvariant <- function(base_size = 12, base_family = "") {
     "deletion"                 = "#41AB5D",
     "insertion"                = "#A1D99B",
     "MNV"                      = "#F768A1",
-    "Other"                    = "#7F7F7F"
+    "Other"                    = "#7F7F7F",
+    "Unknown"                  = "#C7C7C7"
   )
 }
 
@@ -141,27 +147,62 @@ theme_ggvariant <- function(base_size = 12, base_family = "") {
 # per-class breakdown. Callers that want a coarser grouping (e.g.
 # plot_oncoprint(), which only distinguishes a handful of core mutation
 # types) pass a narrower set.
-.standardise_consequence <- function(x, known = names(.consequence_palette())) {
+# `palette`: a caller-supplied palette. A term it names is kept as written when
+# the palette has no entry for the unified label, so that a palette keyed by
+# e.g. "Missense_Mutation" still applies.
+.standardise_consequence <- function(x, known = names(.consequence_palette()),
+                                     palette = NULL) {
+  x <- as.character(x)
   # Map common aliases to a unified label for display
   lut <- c(
     "Missense_Mutation"  = "missense_variant",
+    "missense"           = "missense_variant",
     "Silent"             = "synonymous_variant",
+    "synonymous"         = "synonymous_variant",
     "Nonsense_Mutation"  = "stop_gained",
+    "Nonstop_Mutation"   = "stop_lost",
+    "Translation_Start_Site" = "start_lost",
     "Splice_Site"        = "splice_site_variant",
+    "Splice_Region"      = "splice_region_variant",
+    "5'UTR"              = "5_prime_UTR_variant",
+    "3'UTR"              = "3_prime_UTR_variant",
+    "Intron"             = "intron_variant",
     "Frame_Shift_Del"    = "frameshift_deletion",
     "Frame_Shift_Ins"    = "frameshift_insertion",
     "In_Frame_Del"       = "inframe_deletion",
     "In_Frame_Ins"       = "inframe_insertion"
   )
-  x <- ifelse(x %in% names(lut), lut[x], x)
+  # VEP and SnpEff join several terms with "&", most severe first
+  compound    <- grepl("&", x, fixed = TRUE) & !(x %in% names(palette))
+  x[compound] <- sub("&.*$", "", x[compound])
+
+  alias <- unname(lut[x])
+  keep  <- x %in% names(palette) & !(alias %in% names(palette))
+  use   <- !is.na(alias) & !keep
+  x[use] <- alias[use]
   # Any term that still isn't in `known` (e.g. a VEP/SnpEff consequence
   # outside the accepted set) collapses to the visible "Other" bucket rather
   # than falling through to an unmapped colour scale value, which ggplot2
   # silently renders as NA -- indistinguishable from a genuinely unmutated
   # cell. True missing consequence (NA) is left as NA; only
   # *present-but-unrecognised* values become "Other".
-  x[!is.na(x) & !(x %in% known)] <- "Other"
+  x[!is.na(x) & !(x %in% known) & !keep] <- "Other"
   x
+}
+
+# Consequence labels for a plot: standardised, with missing ones made visible
+# as "Unknown" rather than dropped.
+.consequence_label <- function(x, ...) {
+  x <- .standardise_consequence(x, ...)
+  x[is.na(x)] <- "Unknown"
+  x
+}
+
+# The default palette, or the caller's with fallback categories added.
+.resolve_palette <- function(palette, extra = character()) {
+  pal      <- palette %||% .consequence_palette()
+  fallback <- c(.consequence_palette()[c("Other", "Unknown")], extra)
+  c(pal, fallback[setdiff(names(fallback), names(pal))])
 }
 
 # The handful of core mutation types plot_oncoprint() distinguishes by
@@ -174,26 +215,87 @@ theme_ggvariant <- function(base_size = 12, base_family = "") {
     "synonymous_variant", "Multi_Hit")
 }
 
+# plot_oncoprint() has a single frameshift category, so the MAF-derived
+# insertion/deletion labels are merged into it.
+.oncoprint_label <- function(x, palette = NULL) {
+  x <- .standardise_consequence(x, palette = palette)
+  x[x %in% c("frameshift_deletion", "frameshift_insertion")] <- "frameshift_variant"
+  .consequence_label(x, known = .oncoprint_known_consequences(), palette = palette)
+}
+
 
 # ── Shared internal utilities ─────────────────────────────────────────────────
 
 # Null-coalescing operator
 `%||%` <- function(a, b) if (!is.null(a)) a else b
 
-.prepare_variants <- function(x) {
-  if (inherits(x, "gvf")) return(x)
+# `required`: the columns the calling plot cannot do without.
+.prepare_variants <- function(x, required = c("pos", "ref", "alt")) {
   if (is.data.frame(x)) {
-    required <- c("pos", "ref", "alt")
     missing  <- setdiff(required, colnames(x))
     if (length(missing))
       cli::cli_abort(
         "Data frame must contain columns {.val {required}}. Missing: {.val {missing}}."
       )
+    x <- .factors_to_character(as.data.frame(x))
     class(x) <- c("gvf", "data.frame")
     return(x)
   }
   cli::cli_abort(
     "{.arg variants} must be a {.cls gvf} or {.cls data.frame}, not {.cls {class(x)}}."
+  )
+}
+
+# Factor columns would otherwise be read as their integer codes.
+.factors_to_character <- function(x) {
+  cols <- intersect(
+    c("chrom", "ref", "alt", "consequence", "gene", "sample"), colnames(x)
+  )
+  is_fct <- vapply(cols, function(col) is.factor(x[[col]]), logical(1))
+  for (col in cols[is_fct]) x[[col]] <- as.character(x[[col]])
+  x
+}
+
+.ensure_consequence <- function(x) {
+  if ("consequence" %in% colnames(x)) return(x)
+  if (!all(c("ref", "alt") %in% colnames(x)))
+    cli::cli_abort(
+      "{.arg variants} must have a {.val consequence} column, or \\
+       {.val ref} and {.val alt} to infer it from."
+    )
+  x$consequence <- .infer_consequence(x$ref, x$alt)
+  x
+}
+
+# Rows for the requested samples. Unknown names warn if some others match, and
+# abort if none do.
+.filter_samples <- function(x, samples) {
+  if (is.null(samples) || !"sample" %in% colnames(x)) return(x)
+  unknown <- setdiff(samples, x$sample)
+  if (length(unknown) == length(unique(samples)))
+    cli::cli_abort("No samples remaining after filtering for {.val {samples}}.")
+  .warn_unknown_samples(unknown)
+  x[x$sample %in% samples, , drop = FALSE]
+}
+
+.warn_unknown_samples <- function(unknown) {
+  if (length(unknown))
+    cli::cli_warn("Sample{?s} not found in {.arg variants}: {.val {unknown}}.")
+}
+
+# Per-sample plots cannot place variants whose sample is unknown (e.g. records
+# without genotypes).
+.drop_unassigned <- function(x) {
+  unassigned <- is.na(x$sample)
+  if (any(unassigned) && !all(unassigned))
+    cli::cli_inform("Left out {sum(unassigned)} variant{?s} with no sample.")
+  x[!unassigned, , drop = FALSE]
+}
+
+# Number of rows per combination of `vars`, as column `n`.
+.count_variants <- function(x, vars) {
+  stats::aggregate(
+    list(n = rep(1L, nrow(x))), by = as.data.frame(x)[vars], FUN = sum
   )
 }
 

@@ -11,7 +11,7 @@
 #' `NULL` to plot raw counts.
 #'
 #' @param variants A `gvf` object from [read_vcf()] or [coerce_variants()],
-#'   or any `data.frame` with `sample` and `pos` columns.
+#'   or any `data.frame` with a `sample` column and one row per mutation.
 #' @param samples Character vector of sample names to include. `NULL`
 #'   (default) uses every sample present in `variants`.
 #' @param mb_size Numeric. Size, in megabases, of the sequenced region used
@@ -97,13 +97,16 @@ plot_tmb <- function(variants,
 # ── Internal helpers ──────────────────────────────────────────────────────────
 
 .compute_tmb <- function(variants, samples = NULL, mb_size = NULL) {
-  variants <- .prepare_variants(variants)
+  variants <- .prepare_variants(variants, required = character())
   if (!"sample" %in% colnames(variants))
     cli::cli_abort("{.arg variants} must have a {.val sample} column.")
 
-  variants <- variants[!is.na(variants$sample), , drop = FALSE]
-  if (!is.null(samples))
+  variants <- .drop_unassigned(variants)
+  if (!is.null(samples)) {
+    unknown <- setdiff(samples, variants$sample)
     variants <- variants[variants$sample %in% samples, , drop = FALSE]
+    if (nrow(variants) > 0) .warn_unknown_samples(unknown)
+  }
   if (nrow(variants) == 0)
     cli::cli_abort("No mutations remaining after filtering.")
 

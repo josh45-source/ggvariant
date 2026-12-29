@@ -8,10 +8,13 @@ test_that("plot_lollipop draws domain annotations", {
     start = c(1, 102),
     end   = c(67, 292)
   )
-  p <- plot_lollipop(vf, gene = "TP53", domains = domains)
+  # Variants and domains must both be in protein coordinates
+  tp53 <- vf[vf$gene == "TP53", ]
+  tp53$pos <- seq(50, 250, length.out = nrow(tp53))
+  p <- plot_lollipop(tp53, domains = domains, protein_length = 393)
   expect_s3_class(p, "ggplot")
-  built <- ggplot2::ggplot_build(p)
-  expect_gt(length(built$data), 2L)  # stems + dots + domain rect + domain text
+  # stems + dots + backbone + domain rect + domain text
+  expect_length(p$layers, 5L)
 })
 
 test_that("plot_lollipop errors on a malformed domains data frame", {
