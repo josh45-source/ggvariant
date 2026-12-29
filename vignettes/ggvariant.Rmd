@@ -20,7 +20,7 @@ knitr::opts_chunk$set(
 ## Overview
 
 This vignette walks through a complete `ggvariant` workflow: loading variant
-data from a VCF file or a data frame, plotting variant positions along a
+data from a VCF file, a MAF file or a data frame, plotting variant positions along a
 gene, summarising consequences across samples and genes, visualising the
 mutational spectrum, and comparing samples across a cohort. By the end you will have produced each of the package's
 core plot types against the bundled example data and know how to point them
@@ -64,7 +64,26 @@ columns for chromosome, position, alleles, consequence, gene, and sample name.
 Because it is a standard data frame, you can filter, subset, and manipulate it
 with any R tools you already know.
 
-### Option 2: From a data frame or Excel export
+### Option 2: From a MAF file
+
+Many cancer cohorts, such as those of The Cancer Genome Atlas (TCGA), are shared
+as MAF files. `read_maf()` reads them into the same format:
+
+```{r read-maf}
+maf_file <- system.file("extdata", "example.maf", package = "ggvariant")
+cohort   <- read_maf(maf_file)
+head(cohort)
+```
+
+This bundled file is a small made-up cohort of well-known cancer mutations.
+Protein positions are included, so `plot_lollipop()` can draw them directly:
+
+```{r maf-lollipop}
+plot_lollipop(cohort, gene = "TP53", position = "protein",
+              protein_length = 393)
+```
+
+### Option 3: From a data frame or Excel export
 
 If your variants are in a spreadsheet or the output of another tool, use
 `coerce_variants()` to map your column names onto the format `ggvariant`
@@ -294,6 +313,7 @@ ggplot(my_data, aes(x, y)) +
 | Function | Input | Output |
 |---|---|---|
 | `read_vcf()` | VCF file path | `gvf` data frame |
+| `read_maf()` | MAF file path | `gvf` data frame |
 | `coerce_variants()` | Any data frame | `gvf` data frame |
 | `plot_lollipop()` | `gvf` + gene name | Lollipop `ggplot` |
 | `plot_consequence_summary()` | `gvf` | Stacked bar `ggplot` |

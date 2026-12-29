@@ -137,7 +137,7 @@ read_vcf <- function(path,
   col_names  <- strsplit(sub("^#", "", col_header), "\t")[[1]]
   fixed_cols <- c("CHROM", "POS", "ID", "REF", "ALT", "QUAL", "FILTER", "INFO")
   sample_names_all <- setdiff(col_names, c(fixed_cols, "FORMAT"))
-  .check_vcf_samples(samples, sample_names_all)
+  .check_samples(samples, sample_names_all, "VCF")
 
   # Parse body
   split_lines <- strsplit(data_lines, "\t")
@@ -358,12 +358,12 @@ coerce_variants <- function(x,
   out
 }
 
-.check_vcf_samples <- function(samples, available) {
+.check_samples <- function(samples, available, format) {
   if (is.null(samples)) return(invisible())
   unknown <- setdiff(samples, available)
   if (length(unknown) == 0L) return(invisible())
   cli::cli_abort(c(
-    "{.arg samples} not found in the VCF: {.val {unknown}}.",
+    "{.arg samples} not found in the {format}: {.val {unknown}}.",
     "i" = if (length(available))
       "Samples in this file: {.val {available}}."
     else

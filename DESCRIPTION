@@ -5,10 +5,10 @@ Authors@R:
     person("Joash Joshua", "Ayo", email = "joashjoshua789@gmail.com", role = c("aut", "cre"),
            comment = c(ORCID = "0009-0007-1642-0172"))
 Description: A simple, opinionated toolkit for visualizing genomic variant
-    data using a 'ggplot2'-native grammar. Accepts VCF files or plain data
-    frames and produces lollipop plots, consequence summaries, mutational
-    spectrum charts, and cohort-level comparisons as standard 'ggplot2'
-    objects. Designed for both wet-lab biologists and experienced
+    data using a 'ggplot2'-native grammar. Accepts VCF files, MAF files or
+    plain data frames and produces lollipop plots, consequence summaries,
+    mutational spectrum charts, and cohort-level comparisons as standard
+    'ggplot2' objects. Designed for both wet-lab biologists and experienced
     bioinformaticians.
 License: MIT + file LICENSE
 Encoding: UTF-8
