@@ -60,6 +60,14 @@ test_that("the documented minimum columns are enough", {
   expect_s3_class(plot_tmb(data.frame(sample = c("a", "b"))), "ggplot")
 })
 
+test_that("legend titles survive replacing the colour scale", {
+  df <- variants_df(c("missense_variant", "stop_gained"))
+  expect_equal(plot_lollipop(df)$labels$colour, "Consequence")
+  expect_equal(plot_lollipop(df, color_by = "sample")$labels$colour, "Sample")
+  expect_equal(plot_oncoprint(df)$labels$fill, "Consequence")
+  expect_equal(plot_consequence_summary(df)$labels$fill, "Consequence")
+})
+
 # ── Consequence labels ───────────────────────────────────────────────────────
 
 test_that("compound consequences use their first, most severe term", {

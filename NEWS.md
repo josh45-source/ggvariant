@@ -60,6 +60,14 @@ field order, please re-run your analysis.
 * `plot_lollipop()` and `plot_tmb()` work with just their documented columns
   (#12).
 
+## Documentation
+
+* The introductory vignette covers `plot_oncoprint()` and `plot_tmb()`, and
+  draws protein domains against real amino acid positions instead of
+  rescaled genomic ones.
+* The BRCA2 frameshift in the example VCF is now a one-base deletion. It was a
+  substitution, which cannot cause a frameshift.
+
 # ggvariant 0.2.0
 
 ## New features
@@ -72,7 +80,7 @@ field order, please re-run your analysis.
   Multi-hit cells (a gene mutated more than once in one sample) render as a
   distinct `"Multi_Hit"` category. Supports an optional clinical annotation
   track from a sample-metadata data frame. Suggested by Nour-al-dain
-  Marzouka (#N).
+  Marzouka.
 * Added `plot_tmb()`: a per-sample tumour mutational burden bar chart, raw
   counts or normalised to mutations/Mb.
 * `read_vcf()`'s `gvf` objects now have real `print.gvf()` and

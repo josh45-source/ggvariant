@@ -123,7 +123,7 @@ plot_consequence_summary <- function(variants,
     ggplot2::geom_col(position = position, width = 0.7) +
     ggplot2::scale_fill_manual(values = palette, name = "Consequence",
                                na.value = "grey70") +
-    ggplot2::labs(title = title, x = x_lab, y = y_lab)
+    ggplot2::labs(title = title, x = x_lab, y = y_lab, fill = "Consequence")
 }
 
 

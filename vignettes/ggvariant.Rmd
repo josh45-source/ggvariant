@@ -21,8 +21,8 @@ knitr::opts_chunk$set(
 
 This vignette walks through a complete `ggvariant` workflow: loading variant
 data from a VCF file or a data frame, plotting variant positions along a
-gene, summarising consequences across samples and genes, and visualising the
-mutational spectrum. By the end you will have produced each of the package's
+gene, summarising consequences across samples and genes, visualising the
+mutational spectrum, and comparing samples across a cohort. By the end you will have produced each of the package's
 core plot types against the bundled example data and know how to point them
 at your own.
 
@@ -33,7 +33,7 @@ at your own.
 install.packages("ggvariant")
 
 # Or install the development version from GitHub
-# remotes::install_github("yourname/ggvariant")
+# remotes::install_github("josh45-source/ggvariant")
 ```
 
 ```{r load}
@@ -47,7 +47,8 @@ library(ggvariant)
 `read_vcf()` parses standard VCF v4.x files — including gzipped files and
 multi-sample VCFs — and returns a tidy data frame called a `gvf` object.
 Functional annotations from SnpEff (`ANN`) or VEP (`CSQ`) INFO fields are
-extracted automatically.
+extracted automatically. The bundled file is a small made-up example with two
+tumour samples.
 
 ```{r read-vcf}
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
@@ -98,27 +99,34 @@ plot_lollipop(variants, gene = "TP53")
 ### Adding protein domain annotations
 
 Overlaying known protein domains helps interpret *where* variants fall
-functionally. Provide a data frame with `name`, `start`, and `end` columns
-(in amino acid coordinates):
+functionally. Provide a data frame with `name`, `start`, and `end` columns in
+amino acid coordinates.
+
+The variants must then be in amino acid coordinates too. A VCF holds genomic
+positions, and these cannot simply be rescaled to a protein, because genes
+contain introns and may lie on the reverse strand. Take the residue number from
+your annotation instead, such as VEP's `Protein_position` or the number in an
+HGVS term like `p.Arg273His`. Here are four well-known TP53 mutations:
 
 ```{r lollipop-domains}
+tp53 <- data.frame(
+  gene        = "TP53",
+  pos         = c(175, 213, 248, 273),  # R175H, R213*, R248Q, R273H
+  consequence = c("missense_variant", "stop_gained",
+                  "missense_variant", "missense_variant")
+)
+
 tp53_domains <- data.frame(
   name  = c("Transactivation", "DNA-binding", "Tetramerization"),
   start = c(1,   102, 323),
   end   = c(67,  292, 356)
 )
 
-# Scale genomic positions to protein coordinates
-tp53 <- variants[variants$gene == "TP53", ]
-tp53$pos <- round(
-  (tp53$pos - min(tp53$pos)) /
-  (max(tp53$pos) - min(tp53$pos)) * 393
-) + 1
-
-plot_lollipop(tp53, gene = "TP53",
-              domains        = tp53_domains,
-              protein_length = 393)
+plot_lollipop(tp53, domains = tp53_domains, protein_length = 393)
 ```
+
+Setting `protein_length` draws the whole protein and labels the axis "Amino
+acid position".
 
 ### Colouring by sample
 
@@ -174,8 +182,7 @@ To see which genes carry the most variants and what types they are:
 plot_consequence_summary(variants, group_by = "gene", top_n = 7)
 ```
 
-TP53 stands out immediately as the most mutated gene, a pattern typical of
-many cancer cohorts.
+TP53 has the most variants in this example.
 
 ## Mutational spectrum
 
@@ -197,6 +204,33 @@ To compare mutational processes between samples side by side:
 ```{r spectrum-facet}
 plot_variant_spectrum(variants, facet_by_sample = TRUE)
 ```
+
+## Comparing samples
+
+### Oncoprint
+
+`plot_oncoprint()` shows which genes are altered in which samples, with the most
+frequently altered genes at the top. `plot_waterfall()` is the same function
+under its other common name. A gene with more than one variant in a sample is
+shown as `Multi_Hit`:
+
+```{r oncoprint}
+plot_oncoprint(variants, top_n = 6)
+```
+
+To add clinical data under the matrix, pass a data frame with a `sample` column
+as `annotation`.
+
+### Mutational burden
+
+`plot_tmb()` counts the variants in each sample. Give the size of the sequenced
+region as `mb_size` to show mutations per megabase:
+
+```{r tmb}
+plot_tmb(variants, mb_size = 38)
+```
+
+Both plots only show samples that have at least one variant.
 
 ## Interactive plots
 
@@ -244,7 +278,9 @@ ggplot(my_data, aes(x, y)) +
 | `plot_lollipop()` | `gvf` + gene name | Lollipop `ggplot` |
 | `plot_consequence_summary()` | `gvf` | Stacked bar `ggplot` |
 | `plot_variant_spectrum()` | `gvf` | SBS spectrum `ggplot` |
-| `gv_palette()` | palette type | Named colour vector |
+| `plot_oncoprint()` / `plot_waterfall()` | `gvf` | Gene-by-sample `ggplot` |
+| `plot_tmb()` | `gvf` | Per-sample burden `ggplot` |
+| `gv_palette()` | palette type | Colour vector |
 | `theme_ggvariant()` | — | `ggplot2` theme |
 
 All plot functions return a `ggplot` object — extend them freely with
