@@ -44,7 +44,7 @@ a small made-up example with two tumour samples.
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants  <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [31ms]
+#> ✔ Reading VCF: example.vcf [26ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 
@@ -515,7 +515,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] ggplot2_4.0.5        ggvariant_0.2.0.9000
+#> [1] ggplot2_4.0.5   ggvariant_0.3.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6       jsonlite_2.1.0     dplyr_1.2.1        compiler_4.6.2    

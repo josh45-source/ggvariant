@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggvariant</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,33 +40,42 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="ggvariant-development-version">ggvariant (development version)<a class="anchor" aria-label="anchor" href="#ggvariant-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.3.0" id="ggvariant-030">ggvariant 0.3.0<a class="anchor" aria-label="anchor" href="#ggvariant-030"></a></h2>
+<p>This release reads MAF files, adds two plots of mutation patterns, and corrects how <code><a href="../reference/read_vcf.html">read_vcf()</a></code> handles several kinds of VCF file. <strong>Some <code><a href="../reference/read_vcf.html">read_vcf()</a></code> results change</strong>; see “Bug fixes” for the files concerned.</p>
 <div class="section level3">
-<h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
-<ul><li>
-<code><a href="../reference/read_vcf.html">read_vcf()</a></code> gains INFO field expansion: <code>info_fields</code> takes the names of INFO fields to add as columns, or <code>"all"</code> (<a href="https://github.com/josh45-source/ggvariant/issues/2" class="external-link">#2</a>, thanks to M-Colley, <a href="https://github.com/josh45-source/ggvariant/issues/4" class="external-link">#4</a>). Fields declared <code>Number=A</code> are split so that each row of a multi-allelic site holds the value for its own allele.</li>
+<h3 id="new-features-0-3-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-3-0"></a></h3>
+<div class="section level4">
+<h4 id="reading-data-0-3-0">Reading data<a class="anchor" aria-label="anchor" href="#reading-data-0-3-0"></a></h4>
+<ul><li>New <code><a href="../reference/read_maf.html">read_maf()</a></code> reads plain or gzipped MAF files, the format in which many cancer cohorts are shared (<a href="https://github.com/josh45-source/ggvariant/issues/18" class="external-link">#18</a>).</li>
 <li>
-<code><a href="../reference/plot_oncoprint.html">plot_oncoprint()</a></code> and <code><a href="../reference/plot_tmb.html">plot_tmb()</a></code> gain a <code>cohort</code> argument that names every sample in the cohort, so that samples with no variants are shown too (<a href="https://github.com/josh45-source/ggvariant/issues/15" class="external-link">#15</a>).</li>
+<code><a href="../reference/read_vcf.html">read_vcf()</a></code> gains INFO field expansion: <code>info_fields</code> takes the names of INFO fields to add as columns, or <code>"all"</code> (<a href="https://github.com/josh45-source/ggvariant/issues/2" class="external-link">#2</a>, thanks to M-Colley, <a href="https://github.com/josh45-source/ggvariant/issues/4" class="external-link">#4</a>). Fields declared <code>Number=A</code> are split so that each row of a multi-allelic site holds the value for its own allele.</li>
 <li>
 <code><a href="../reference/read_vcf.html">read_vcf()</a></code> gains an <code>annotation</code> argument: <code>"most_severe"</code> uses the most severe annotation of each allele, in Ensembl’s order, instead of the first one listed (<a href="https://github.com/josh45-source/ggvariant/issues/16" class="external-link">#16</a>).</li>
 <li>
 <code><a href="../reference/read_vcf.html">read_vcf()</a></code> reads consequences and genes from <code>bcftools csq</code> files (<code>BCSQ</code>) (<a href="https://github.com/josh45-source/ggvariant/issues/16" class="external-link">#16</a>).</li>
 <li>
-<code><a href="../reference/read_vcf.html">read_vcf()</a></code> adds <code>protein_pos</code> and <code>transcript</code> columns when the annotations contain them, and <code>plot_lollipop(position = "protein")</code> draws the variants at those amino acid positions (<a href="https://github.com/josh45-source/ggvariant/issues/17" class="external-link">#17</a>).</li>
-<li>New <code><a href="../reference/read_maf.html">read_maf()</a></code> reads plain or gzipped MAF files, the format in which many cancer cohorts are shared (<a href="https://github.com/josh45-source/ggvariant/issues/18" class="external-link">#18</a>).</li>
+<code><a href="../reference/read_vcf.html">read_vcf()</a></code> adds <code>protein_pos</code> and <code>transcript</code> columns when the annotations contain them (<a href="https://github.com/josh45-source/ggvariant/issues/17" class="external-link">#17</a>).</li>
+</ul></div>
+<div class="section level4">
+<h4 id="plots-0-3-0">Plots<a class="anchor" aria-label="anchor" href="#plots-0-3-0"></a></h4>
+<ul><li>New <code><a href="../reference/plot_rainfall.html">plot_rainfall()</a></code> shows the distance between neighbouring mutations of one sample along the genome, which makes clusters (kataegis) visible (<a href="https://github.com/josh45-source/ggvariant/issues/19" class="external-link">#19</a>).</li>
 <li>
 <code><a href="../reference/plot_variant_spectrum.html">plot_variant_spectrum()</a></code> can draw the 96-class spectrum used for mutational signatures. The bases next to each variant come from a <code>context</code> column (<code>context = TRUE</code>) or from a reference genome such as a <code>BSgenome</code> (<code>genome =</code>) (<a href="https://github.com/josh45-source/ggvariant/issues/1" class="external-link">#1</a>).</li>
-<li>New <code><a href="../reference/plot_rainfall.html">plot_rainfall()</a></code> shows the distance between neighbouring mutations of one sample along the genome, which makes clusters (kataegis) visible (<a href="https://github.com/josh45-source/ggvariant/issues/19" class="external-link">#19</a>).</li>
+<li>
+<code>plot_lollipop(position = "protein")</code> draws variants at their amino acid positions, so that they line up with protein domains (<a href="https://github.com/josh45-source/ggvariant/issues/17" class="external-link">#17</a>).</li>
+<li>
+<code><a href="../reference/plot_oncoprint.html">plot_oncoprint()</a></code> and <code><a href="../reference/plot_tmb.html">plot_tmb()</a></code> gain a <code>cohort</code> argument that names every sample in the cohort, so that samples with no variants are shown too (<a href="https://github.com/josh45-source/ggvariant/issues/15" class="external-link">#15</a>).</li>
 <li>
 <code><a href="../reference/plot_oncoprint.html">plot_oncoprint()</a></code> draws unaltered cells in light grey instead of leaving them blank (<a href="https://github.com/josh45-source/ggvariant/issues/15" class="external-link">#15</a>).</li>
 </ul></div>
+</div>
 <div class="section level3">
-<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<h3 id="bug-fixes-0-3-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-3-0"></a></h3>
 <p>These change the result of <code><a href="../reference/read_vcf.html">read_vcf()</a></code> on the files described. If you have used multi-allelic VCFs, VCFs without a <code>GT</code> field, or VEP output with a custom field order, please re-run your analysis.</p>
 <ul><li>
 <code><a href="../reference/read_vcf.html">read_vcf()</a></code> no longer attaches every allele of a multi-allelic site to every sample with a non-reference genotype. Each sample now gets only the alleles in its own genotype (<a href="https://github.com/josh45-source/ggvariant/issues/5" class="external-link">#5</a>).</li>
 <li>
-<code><a href="../reference/read_vcf.html">read_vcf()</a></code> now matches <code>ANN</code>/<code>CSQ</code> annotations to the ALT allele they describe, and reads the subfield order from the header instead of assuming it. Empty gene symbols become <code>NA</code> (<a href="https://github.com/josh45-source/ggvariant/issues/6" class="external-link">#6</a>).</li>
+<code><a href="../reference/read_vcf.html">read_vcf()</a></code> now matches <code>ANN</code>/<code>CSQ</code> annotations to the ALT allele they describe, and reads the subfield order from the header instead of assuming it. If a record has both, <code>ANN</code> is used. Empty gene symbols become <code>NA</code> (<a href="https://github.com/josh45-source/ggvariant/issues/6" class="external-link">#6</a>).</li>
 <li>
 <code><a href="../reference/read_vcf.html">read_vcf()</a></code> no longer marks every sample as carrying a record that has no <code>GT</code> field, as in Strelka somatic calls. Such records are kept once with <code>sample = NA</code>, and a warning is given (<a href="https://github.com/josh45-source/ggvariant/issues/7" class="external-link">#7</a>).</li>
 <li>
@@ -74,7 +83,7 @@
 <li>
 <code><a href="../reference/read_vcf.html">read_vcf()</a></code> returns an empty <code>gvf</code> with a warning when no record passes the filter, instead of failing with a base R error. Records with no ALT allele are dropped, and symbolic alleles such as <code>&lt;DEL&gt;</code> are no longer classified by the length of their name (<a href="https://github.com/josh45-source/ggvariant/issues/8" class="external-link">#8</a>).</li>
 </ul><div class="section level4">
-<h4 id="plots-development-version">Plots<a class="anchor" aria-label="anchor" href="#plots-development-version"></a></h4>
+<h4 id="plots-0-3-0-1">Plots<a class="anchor" aria-label="anchor" href="#plots-0-3-0-1"></a></h4>
 <ul><li>
 <code>plot_lollipop(color_by = )</code> gives each category its own colour for any column other than <code>"consequence"</code>, instead of drawing every dot grey. On genomic positions, the x-axis now covers the variants instead of starting at 0. Domains on a different scale from the variants are left out with a warning (<a href="https://github.com/josh45-source/ggvariant/issues/10" class="external-link">#10</a>).</li>
 <li>
@@ -87,7 +96,7 @@
 <code><a href="../reference/plot_variant_spectrum.html">plot_variant_spectrum()</a></code> excludes alleles that are not A, C, G or T, accepts lowercase bases, and always shows all six classes (<a href="https://github.com/josh45-source/ggvariant/issues/12" class="external-link">#12</a>).</li>
 </ul></div>
 <div class="section level4">
-<h4 id="data-frames-development-version">Data frames<a class="anchor" aria-label="anchor" href="#data-frames-development-version"></a></h4>
+<h4 id="data-frames-0-3-0">Data frames<a class="anchor" aria-label="anchor" href="#data-frames-0-3-0"></a></h4>
 <ul><li>Factor columns are now read by their labels. Before, <code><a href="../reference/plot_oncoprint.html">plot_oncoprint()</a></code> could show the wrong consequence for a gene (<a href="https://github.com/josh45-source/ggvariant/issues/12" class="external-link">#12</a>).</li>
 <li>
 <code><a href="../reference/coerce_variants.html">coerce_variants()</a></code> errors when a column that you name explicitly does not exist, instead of ignoring it (<a href="https://github.com/josh45-source/ggvariant/issues/12" class="external-link">#12</a>).</li>
@@ -97,7 +106,7 @@
 </ul></div>
 </div>
 <div class="section level3">
-<h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>
+<h3 id="documentation-0-3-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-3-0"></a></h3>
 <ul><li>The introductory vignette covers <code><a href="../reference/plot_oncoprint.html">plot_oncoprint()</a></code> and <code><a href="../reference/plot_tmb.html">plot_tmb()</a></code>, and draws protein domains against real amino acid positions instead of rescaled genomic ones.</li>
 <li>The BRCA2 frameshift in the example VCF is now a one-base deletion. It was a substitution, which cannot cause a frameshift.</li>
 </ul></div>

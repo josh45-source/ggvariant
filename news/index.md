@@ -1,9 +1,23 @@
 # Changelog
 
-## ggvariant (development version)
+## ggvariant 0.3.0
+
+This release reads MAF files, adds two plots of mutation patterns, and
+corrects how
+[`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
+handles several kinds of VCF file. **Some
+[`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
+results change**; see “Bug fixes” for the files concerned.
 
 ### New features
 
+#### Reading data
+
+- New
+  [`read_maf()`](https://josh45-source.github.io/ggvariant/reference/read_maf.md)
+  reads plain or gzipped MAF files, the format in which many cancer
+  cohorts are shared
+  ([\#18](https://github.com/josh45-source/ggvariant/issues/18)).
 - [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
   gains INFO field expansion: `info_fields` takes the names of INFO
   fields to add as columns, or `"all"`
@@ -11,12 +25,6 @@
   M-Colley, [\#4](https://github.com/josh45-source/ggvariant/issues/4)).
   Fields declared `Number=A` are split so that each row of a
   multi-allelic site holds the value for its own allele.
-- [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md)
-  and
-  [`plot_tmb()`](https://josh45-source.github.io/ggvariant/reference/plot_tmb.md)
-  gain a `cohort` argument that names every sample in the cohort, so
-  that samples with no variants are shown too
-  ([\#15](https://github.com/josh45-source/ggvariant/issues/15)).
 - [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
   gains an `annotation` argument: `"most_severe"` uses the most severe
   annotation of each allele, in Ensembl’s order, instead of the first
@@ -27,25 +35,31 @@
   ([\#16](https://github.com/josh45-source/ggvariant/issues/16)).
 - [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
   adds `protein_pos` and `transcript` columns when the annotations
-  contain them, and `plot_lollipop(position = "protein")` draws the
-  variants at those amino acid positions
+  contain them
   ([\#17](https://github.com/josh45-source/ggvariant/issues/17)).
+
+#### Plots
+
 - New
-  [`read_maf()`](https://josh45-source.github.io/ggvariant/reference/read_maf.md)
-  reads plain or gzipped MAF files, the format in which many cancer
-  cohorts are shared
-  ([\#18](https://github.com/josh45-source/ggvariant/issues/18)).
+  [`plot_rainfall()`](https://josh45-source.github.io/ggvariant/reference/plot_rainfall.md)
+  shows the distance between neighbouring mutations of one sample along
+  the genome, which makes clusters (kataegis) visible
+  ([\#19](https://github.com/josh45-source/ggvariant/issues/19)).
 - [`plot_variant_spectrum()`](https://josh45-source.github.io/ggvariant/reference/plot_variant_spectrum.md)
   can draw the 96-class spectrum used for mutational signatures. The
   bases next to each variant come from a `context` column
   (`context = TRUE`) or from a reference genome such as a `BSgenome`
   (`genome =`)
   ([\#1](https://github.com/josh45-source/ggvariant/issues/1)).
-- New
-  [`plot_rainfall()`](https://josh45-source.github.io/ggvariant/reference/plot_rainfall.md)
-  shows the distance between neighbouring mutations of one sample along
-  the genome, which makes clusters (kataegis) visible
-  ([\#19](https://github.com/josh45-source/ggvariant/issues/19)).
+- `plot_lollipop(position = "protein")` draws variants at their amino
+  acid positions, so that they line up with protein domains
+  ([\#17](https://github.com/josh45-source/ggvariant/issues/17)).
+- [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md)
+  and
+  [`plot_tmb()`](https://josh45-source.github.io/ggvariant/reference/plot_tmb.md)
+  gain a `cohort` argument that names every sample in the cohort, so
+  that samples with no variants are shown too
+  ([\#15](https://github.com/josh45-source/ggvariant/issues/15)).
 - [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md)
   draws unaltered cells in light grey instead of leaving them blank
   ([\#15](https://github.com/josh45-source/ggvariant/issues/15)).
@@ -66,7 +80,7 @@ re-run your analysis.
 - [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
   now matches `ANN`/`CSQ` annotations to the ALT allele they describe,
   and reads the subfield order from the header instead of assuming it.
-  Empty gene symbols become `NA`
+  If a record has both, `ANN` is used. Empty gene symbols become `NA`
   ([\#6](https://github.com/josh45-source/ggvariant/issues/6)).
 - [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
   no longer marks every sample as carrying a record that has no `GT`

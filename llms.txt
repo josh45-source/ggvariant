@@ -1,13 +1,13 @@
 # ggvariant
 
-ggvariant reads variant data from a VCF file or a plain data frame and
-produces `ggplot2` plots for common tasks in variant review: lollipop
-plots of variant position along a gene, consequence summaries by sample
-or gene, mutational spectrum charts, and cohort-level comparisons such
-as oncoprints and per-sample mutation burden. Every function accepts
-either input format and returns a standard `ggplot` object, so the
-result composes with any `ggplot2` layer, scale, or theme you already
-use. Designed for both wet-lab biologists and experienced
+ggvariant reads variant data from a VCF file, a MAF file or a plain data
+frame and produces `ggplot2` plots for common tasks in variant review:
+lollipop plots of variant position along a gene, consequence summaries
+by sample or gene, mutational spectrum charts, and cohort-level
+comparisons such as oncoprints and per-sample mutation burden. Every
+function accepts any of these formats and returns a standard `ggplot`
+object, so the result composes with any `ggplot2` layer, scale, or theme
+you already use. Designed for both wet-lab biologists and experienced
 bioinformaticians.
 
 ## Installation
