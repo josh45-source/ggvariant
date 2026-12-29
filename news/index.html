@@ -82,6 +82,8 @@
 <code>read_vcf(samples = )</code> now errors on sample names that are not in the file, instead of ignoring the filter.</li>
 <li>
 <code><a href="../reference/read_vcf.html">read_vcf()</a></code> returns an empty <code>gvf</code> with a warning when no record passes the filter, instead of failing with a base R error. Records with no ALT allele are dropped, and symbolic alleles such as <code>&lt;DEL&gt;</code> are no longer classified by the length of their name (<a href="https://github.com/josh45-source/ggvariant/issues/8" class="external-link">#8</a>).</li>
+<li>
+<code><a href="../reference/read_vcf.html">read_vcf()</a></code> reads all of a file compressed with <code>bgzip</code>, instead of only its first block, in R 4.5 and older. Such files usually gave no variants (<a href="https://github.com/josh45-source/ggvariant/issues/29" class="external-link">#29</a>).</li>
 </ul><div class="section level4">
 <h4 id="plots-0-3-0-1">Plots<a class="anchor" aria-label="anchor" href="#plots-0-3-0-1"></a></h4>
 <ul><li>

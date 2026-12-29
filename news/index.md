@@ -95,6 +95,10 @@ re-run your analysis.
   allele are dropped, and symbolic alleles such as `<DEL>` are no longer
   classified by the length of their name
   ([\#8](https://github.com/josh45-source/ggvariant/issues/8)).
+- [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
+  reads all of a file compressed with `bgzip`, instead of only its first
+  block, in R 4.5 and older. Such files usually gave no variants
+  ([\#29](https://github.com/josh45-source/ggvariant/issues/29)).
 
 #### Plots
 
