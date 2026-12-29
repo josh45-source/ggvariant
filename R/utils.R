@@ -308,6 +308,23 @@ theme_ggvariant <- function(base_size = 12, base_family = "") {
   x[!unassigned, , drop = FALSE]
 }
 
+# Single-base substitutions, with upper-case alleles. Single-character
+# placeholders ("-", "*", ".", "N") are not substitutions. `plot` names the plot
+# in the message.
+.keep_snvs <- function(variants, plot) {
+  variants$ref <- toupper(variants$ref)
+  variants$alt <- toupper(variants$alt)
+  bases <- c("A", "C", "G", "T")
+  snvs  <- variants[variants$ref %in% bases & variants$alt %in% bases &
+                      variants$ref != variants$alt, ]
+  n_dropped <- nrow(variants) - nrow(snvs)
+  if (n_dropped > 0)
+    cli::cli_inform("Excluded {n_dropped} non-SNV record{?s} from {plot} plot.")
+  if (nrow(snvs) == 0)
+    cli::cli_abort("No SNVs remaining after filtering.")
+  snvs
+}
+
 # Number of rows per combination of `vars`, as column `n`.
 .count_variants <- function(x, vars) {
   stats::aggregate(

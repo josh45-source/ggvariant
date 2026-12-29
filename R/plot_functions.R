@@ -220,18 +220,7 @@ plot_variant_spectrum <- function(variants,
   variants <- .prepare_variants(variants, required = c("ref", "alt"))
   variants <- .filter_samples(variants, sample)
 
-  # Keep SNVs only. Single-character placeholders ("-", "*", ".", "N") are not
-  # substitutions.
-  variants$ref <- toupper(variants$ref)
-  variants$alt <- toupper(variants$alt)
-  bases <- c("A", "C", "G", "T")
-  snvs  <- variants[variants$ref %in% bases & variants$alt %in% bases &
-                      variants$ref != variants$alt, ]
-  n_dropped <- nrow(variants) - nrow(snvs)
-  if (n_dropped > 0)
-    cli::cli_inform("Excluded {n_dropped} non-SNV record{?s} from spectrum plot.")
-  if (nrow(snvs) == 0)
-    cli::cli_abort("No SNVs remaining after filtering.")
+  snvs <- .keep_snvs(variants, "spectrum")
 
   if (context) {
     snvs$trinuc <- .snv_trinucleotide(snvs, genome)

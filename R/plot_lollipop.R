@@ -11,8 +11,7 @@
 #'
 #' @param variants A `gvf` object from [read_vcf()] or [coerce_variants()],
 #'   or any `data.frame` with columns `pos`, `consequence`, and optionally
-#'   `gene`, `sample`, `ref` and `alt`. `position = "protein"` needs a
-#'   `protein_pos` column instead of `pos`.
+#'   `gene`, `sample`, `ref` and `alt`.
 #' @param gene Character. Gene to filter on. If `NULL` and `variants` contains
 #'   a `gene` column, the most-mutated gene is chosen automatically.
 #' @param domains A `data.frame` with columns `name`, `start`, `end` (amino
@@ -37,7 +36,8 @@
 #'   (requires the `plotly` package).
 #' @param position What to draw along the x-axis: `"genomic"` (default) uses
 #'   the `pos` column, `"protein"` the amino acid positions in `protein_pos`,
-#'   which [read_vcf()] takes from the annotation. Variants with no protein
+#'   which [read_vcf()] and [read_maf()] take from the file (`pos` is then not
+#'   needed). Variants with no protein
 #'   position, such as intronic ones, are then left out with a message.
 #'   A warning is given if the positions come from more than one `transcript`,
 #'   because their numbering can differ.

@@ -20,8 +20,7 @@ plot_lollipop(
 \arguments{
 \item{variants}{A \code{gvf} object from \code{\link[=read_vcf]{read_vcf()}} or \code{\link[=coerce_variants]{coerce_variants()}},
 or any \code{data.frame} with columns \code{pos}, \code{consequence}, and optionally
-\code{gene}, \code{sample}, \code{ref} and \code{alt}. \code{position = "protein"} needs a
-\code{protein_pos} column instead of \code{pos}.}
+\code{gene}, \code{sample}, \code{ref} and \code{alt}.}
 
 \item{gene}{Character. Gene to filter on. If \code{NULL} and \code{variants} contains
 a \code{gene} column, the most-mutated gene is chosen automatically.}
@@ -55,7 +54,8 @@ are stacked vertically (beeswarm-style) rather than overlapping.}
 
 \item{position}{What to draw along the x-axis: \code{"genomic"} (default) uses
 the \code{pos} column, \code{"protein"} the amino acid positions in \code{protein_pos},
-which \code{\link[=read_vcf]{read_vcf()}} takes from the annotation. Variants with no protein
+which \code{\link[=read_vcf]{read_vcf()}} and \code{\link[=read_maf]{read_maf()}} take from the file (\code{pos} is then not
+needed). Variants with no protein
 position, such as intronic ones, are then left out with a message.
 A warning is given if the positions come from more than one \code{transcript},
 because their numbering can differ.}
@@ -111,6 +111,7 @@ D523-D534. \doi{10.1093/nar/gkae997}
 Other ggvariant plots:
 \code{\link[=plot_consequence_summary]{plot_consequence_summary()}},
 \code{\link[=plot_oncoprint]{plot_oncoprint()}},
+\code{\link[=plot_rainfall]{plot_rainfall()}},
 \code{\link[=plot_tmb]{plot_tmb()}},
 \code{\link[=plot_variant_spectrum]{plot_variant_spectrum()}}
 }
