@@ -26,6 +26,7 @@ reference:
   - plot_variant_spectrum
   - plot_oncoprint
   - plot_tmb
+  - plot_rainfall
 
 - title: Palettes and themes
   desc: >

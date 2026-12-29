@@ -140,6 +140,7 @@ efficient and comprehensive analysis of somatic variants in cancer.
 Other ggvariant plots:
 \code{\link[=plot_consequence_summary]{plot_consequence_summary()}},
 \code{\link[=plot_lollipop]{plot_lollipop()}},
+\code{\link[=plot_rainfall]{plot_rainfall()}},
 \code{\link[=plot_tmb]{plot_tmb()}},
 \code{\link[=plot_variant_spectrum]{plot_variant_spectrum()}}
 }

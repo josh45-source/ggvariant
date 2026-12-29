@@ -66,7 +66,8 @@ the same tidy format instead.
   an existing data frame’s columns onto the same format.
 - **Plots** — `plot_lollipop()`, `plot_consequence_summary()`,
   `plot_variant_spectrum()`, `plot_oncoprint()` (also
-  `plot_waterfall()`, an alias for the same function), and `plot_tmb()`.
+  `plot_waterfall()`, an alias for the same function), `plot_tmb()` and
+  `plot_rainfall()`.
 - **Palettes and themes** — `gv_palette()` and `theme_ggvariant()`
   expose the built-in colours and plot theme for reuse in plots you
   build yourself.
@@ -120,7 +121,6 @@ Planned work is tracked in the
 [milestones](https://github.com/josh45-source/ggvariant/milestones).
 Ideas on the list:
 
-- [ ] `plot_rainfall()` — kataegis / mutation density along the genome
 - [ ] `plot_copy_number()` — CNV segment visualisation
 - [ ] Shiny module for non-coding users
 

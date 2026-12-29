@@ -22,6 +22,8 @@
   signatures. The bases next to each variant come from a `context` column
   (`context = TRUE`) or from a reference genome such as a `BSgenome`
   (`genome = `) (#1).
+* New `plot_rainfall()` shows the distance between neighbouring mutations of one
+  sample along the genome, which makes clusters (kataegis) visible (#19).
 * `plot_oncoprint()` draws unaltered cells in light grey instead of leaving them
   blank (#15).
 
