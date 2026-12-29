@@ -64,3 +64,29 @@ test_that("read_vcf handles a VCF with no ANN/CSQ INFO field", {
   expect_true(is.na(vf$gene))
   expect_equal(vf$consequence, "SNV")
 })
+
+# bgzip writes a file as several gzip blocks, usually with the header alone in
+# the first one. Appending with gzfile() gives the same structure.
+test_that("files made of several gzip blocks are read completely", {
+  write_blocks <- function(lines, n_header) {
+    path <- tempfile(fileext = ".gz")
+    con <- gzfile(path, "w")
+    writeLines(lines[seq_len(n_header)], con)
+    close(con)
+    con <- gzfile(path, "a")
+    writeLines(lines[-seq_len(n_header)], con)
+    close(con)
+    path
+  }
+  vcf <- system.file("extdata", "example.vcf", package = "ggvariant")
+  maf <- system.file("extdata", "example.maf", package = "ggvariant")
+  vcf_lines <- readLines(vcf)
+  vcf_gz <- write_blocks(vcf_lines, sum(startsWith(vcf_lines, "#")))
+  maf_gz <- write_blocks(readLines(maf), 5L)
+  on.exit(unlink(c(vcf_gz, maf_gz)))
+
+  expect_identical(suppressMessages(read_vcf(vcf_gz)),
+                   suppressMessages(read_vcf(vcf)))
+  expect_identical(suppressMessages(read_maf(maf_gz)),
+                   suppressMessages(read_maf(maf)))
+})

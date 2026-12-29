@@ -337,15 +337,9 @@ coerce_variants <- function(x,
 
 # ── Internal helpers ──────────────────────────────────────────────────────────
 
-.read_vcf_lines <- function(path) {
-  if (grepl("\\.gz$", path)) {
-    con <- gzcon(file(path, "rb"))
-    on.exit(close(con))
-    readLines(con, warn = FALSE)
-  } else {
-    readLines(path, warn = FALSE)
-  }
-}
+# readLines() detects gzip by itself and reads every block of a bgzipped file.
+# gzcon() stops after the first block before R 4.6.0.
+.read_vcf_lines <- function(path) readLines(path, warn = FALSE)
 
 .empty_gvf <- function() {
   out <- data.frame(

@@ -58,6 +58,8 @@ field order, please re-run your analysis.
   filter, instead of failing with a base R error. Records with no ALT allele
   are dropped, and symbolic alleles such as `<DEL>` are no longer classified by
   the length of their name (#8).
+* `read_vcf()` reads all of a file compressed with `bgzip`, instead of only its
+  first block, in R 4.5 and older. Such files usually gave no variants (#29).
 
 ### Plots
 
