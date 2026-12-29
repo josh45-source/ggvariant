@@ -76,12 +76,12 @@
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
 <p>This vignette walks through a complete <code>ggvariant</code>
-workflow: loading variant data from a VCF file or a data frame, plotting
-variant positions along a gene, summarising consequences across samples
-and genes, visualising the mutational spectrum, and comparing samples
-across a cohort. By the end you will have produced each of the package’s
-core plot types against the bundled example data and know how to point
-them at your own.</p>
+workflow: loading variant data from a VCF file, a MAF file or a data
+frame, plotting variant positions along a gene, summarising consequences
+across samples and genes, visualising the mutational spectrum, and
+comparing samples across a cohort. By the end you will have produced
+each of the package’s core plot types against the bundled example data
+and know how to point them at your own.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -113,7 +113,7 @@ is a small made-up example with two tumour samples.</p>
 <code class="sourceCode R"><span><span class="va">vcf_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"example.vcf"</span>, package <span class="op">=</span> <span class="st">"ggvariant"</span><span class="op">)</span></span>
 <span><span class="va">variants</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_vcf.html">read_vcf</a></span><span class="op">(</span><span class="va">vcf_file</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span> <span style="color: #B2B2B2;">[27ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span> <span style="color: #B2B2B2;">[26ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Loaded 19 variant records across 7 chromosomes.</span></span>
 <span></span>
@@ -132,13 +132,40 @@ sample name. Because it is a standard data frame, you can filter,
 subset, and manipulate it with any R tools you already know.</p>
 </div>
 <div class="section level3">
-<h3 id="option-2-from-a-data-frame-or-excel-export">Option 2: From a data frame or Excel export<a class="anchor" aria-label="anchor" href="#option-2-from-a-data-frame-or-excel-export"></a>
+<h3 id="option-2-from-a-maf-file">Option 2: From a MAF file<a class="anchor" aria-label="anchor" href="#option-2-from-a-maf-file"></a>
+</h3>
+<p>Many cancer cohorts, such as those of The Cancer Genome Atlas (TCGA),
+are shared as MAF files. <code><a href="../reference/read_maf.html">read_maf()</a></code> reads them into the
+same format:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">maf_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"example.maf"</span>, package <span class="op">=</span> <span class="st">"ggvariant"</span><span class="op">)</span></span>
+<span><span class="va">cohort</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_maf.html">read_maf</a></span><span class="op">(</span><span class="va">maf_file</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Loaded 16 variant records from 8 samples.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cohort</span><span class="op">)</span></span>
+<span><span class="co">#&gt; &lt;gvf: 6 variants, 3 samples, 4 chromosomes, 4 genes&gt;</span></span>
+<span><span class="co">#&gt;   chrom       pos ref alt       consequence   gene      sample protein_pos</span></span>
+<span><span class="co">#&gt; 1    17   7578406   C   T Missense_Mutation   TP53 PATIENT_S01         175</span></span>
+<span><span class="co">#&gt; 2     3 178936091   G   A Missense_Mutation PIK3CA PATIENT_S01         545</span></span>
+<span><span class="co">#&gt; 3    17   7577538   C   T Missense_Mutation   TP53 PATIENT_S02         248</span></span>
+<span><span class="co">#&gt; 4    12  25398284   C   T Missense_Mutation   KRAS PATIENT_S02          12</span></span>
+<span><span class="co">#&gt; 5    17   7577120   C   T Missense_Mutation   TP53 PATIENT_S03         273</span></span>
+<span><span class="co">#&gt; 6     7  55259515   T   G Missense_Mutation   EGFR PATIENT_S03         858</span></span></code></pre></div>
+<p>This bundled file is a small made-up cohort of well-known cancer
+mutations. Protein positions are included, so
+<code><a href="../reference/plot_lollipop.html">plot_lollipop()</a></code> can draw them directly:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_lollipop.html">plot_lollipop</a></span><span class="op">(</span><span class="va">cohort</span>, gene <span class="op">=</span> <span class="st">"TP53"</span>, position <span class="op">=</span> <span class="st">"protein"</span>,</span>
+<span>              protein_length <span class="op">=</span> <span class="fl">393</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ggvariant_files/figure-html/maf-lollipop-1.png" class="r-plt" alt="" width="100%"></p>
+</div>
+<div class="section level3">
+<h3 id="option-3-from-a-data-frame-or-excel-export">Option 3: From a data frame or Excel export<a class="anchor" aria-label="anchor" href="#option-3-from-a-data-frame-or-excel-export"></a>
 </h3>
 <p>If your variants are in a spreadsheet or the output of another tool,
 use <code><a href="../reference/coerce_variants.html">coerce_variants()</a></code> to map your column names onto the
 format <code>ggvariant</code> expects. You only need to specify the
 columns that differ from the defaults.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Example: data exported from a custom pipeline or Excel</span></span>
 <span><span class="va">my_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"my_variants.csv"</span><span class="op">)</span></span>
 <span></span>
@@ -161,7 +188,7 @@ so you never lose information.</p>
 <p>The lollipop plot shows where variants fall along a gene, coloured by
 consequence. It is particularly useful for identifying mutational
 hotspots — positions that are recurrently mutated across samples.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_lollipop.html">plot_lollipop</a></span><span class="op">(</span><span class="va">variants</span>, gene <span class="op">=</span> <span class="st">"TP53"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ggvariant_files/figure-html/lollipop-basic-1.png" class="r-plt" alt="" width="100%"></p>
 <div class="section level3">
@@ -178,12 +205,12 @@ file was annotated with VEP, SnpEff or <code>bcftools csq</code>,
 <code><a href="../reference/read_vcf.html">read_vcf()</a></code> takes the residue number from the annotation and
 stores it in <code>protein_pos</code>. Use
 <code>position = "protein"</code> to plot it:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">variants</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_vcf.html">read_vcf</a></span><span class="op">(</span><span class="st">"my_annotated.vcf"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_lollipop.html">plot_lollipop</a></span><span class="op">(</span><span class="va">variants</span>, gene <span class="op">=</span> <span class="st">"TP53"</span>, position <span class="op">=</span> <span class="st">"protein"</span><span class="op">)</span></span></code></pre></div>
 <p>The bundled example file has no protein positions, so here are four
 well-known TP53 mutations with the column added by hand:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tp53</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  gene        <span class="op">=</span> <span class="st">"TP53"</span>,</span>
 <span>  protein_pos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">175</span>, <span class="fl">213</span>, <span class="fl">248</span>, <span class="fl">273</span><span class="op">)</span>,  <span class="co"># R175H, R213*, R248Q, R273H</span></span>
@@ -211,7 +238,7 @@ several transcripts.</p>
 </h3>
 <p>To see which sample each variant comes from instead of its
 consequence, change <code>color_by</code>:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_lollipop.html">plot_lollipop</a></span><span class="op">(</span><span class="va">variants</span>, gene <span class="op">=</span> <span class="st">"TP53"</span>, color_by <span class="op">=</span> <span class="st">"sample"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ggvariant_files/figure-html/lollipop-sample-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
@@ -221,7 +248,7 @@ consequence, change <code>color_by</code>:</p>
 <p>Because every <code>ggvariant</code> function returns a standard
 <code>ggplot</code> object, you can add any <code>ggplot2</code> layers
 on top:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/plot_lollipop.html">plot_lollipop</a></span><span class="op">(</span><span class="va">variants</span>, gene <span class="op">=</span> <span class="st">"KRAS"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -239,7 +266,7 @@ synonymous, and so on — broken down by sample or gene.</p>
 <div class="section level3">
 <h3 id="by-sample">By sample<a class="anchor" aria-label="anchor" href="#by-sample"></a>
 </h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_consequence_summary.html">plot_consequence_summary</a></span><span class="op">(</span><span class="va">variants</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ggvariant_files/figure-html/consequence-sample-1.png" class="r-plt" alt="" width="100%"></p>
 <p>Each bar represents one sample, stacked by consequence type. This
@@ -251,7 +278,7 @@ mutational profiles.</p>
 </h3>
 <p>To compare samples with different total variant counts fairly, use
 <code>position = "fill"</code>:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_consequence_summary.html">plot_consequence_summary</a></span><span class="op">(</span><span class="va">variants</span>, position <span class="op">=</span> <span class="st">"fill"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ggvariant_files/figure-html/consequence-fill-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
@@ -260,7 +287,7 @@ mutational profiles.</p>
 </h3>
 <p>To see which genes carry the most variants and what types they
 are:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_consequence_summary.html">plot_consequence_summary</a></span><span class="op">(</span><span class="va">variants</span>, group_by <span class="op">=</span> <span class="st">"gene"</span>, top_n <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ggvariant_files/figure-html/consequence-gene-1.png" class="r-plt" alt="" width="100%"></p>
 <p>TP53 has the most variants in this example.</p>
@@ -273,7 +300,7 @@ are:</p>
 six single-base substitution (SBS) classes — C&gt;A, C&gt;G, C&gt;T,
 T&gt;A, T&gt;C, T&gt;G — normalised to the pyrimidine base (so A&gt;G is
 represented as T&gt;C, matching COSMIC convention).</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_variant_spectrum.html">plot_variant_spectrum</a></span><span class="op">(</span><span class="va">variants</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Excluded 3 non-SNV records from spectrum plot.</span></span></code></pre></div>
 <p><img src="ggvariant_files/figure-html/spectrum-1.png" class="r-plt" alt="" width="100%"></p>
@@ -286,7 +313,7 @@ contains.</p>
 <h3 id="faceted-by-sample">Faceted by sample<a class="anchor" aria-label="anchor" href="#faceted-by-sample"></a>
 </h3>
 <p>To compare mutational processes between samples side by side:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_variant_spectrum.html">plot_variant_spectrum</a></span><span class="op">(</span><span class="va">variants</span>, facet_by_sample <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Excluded 3 non-SNV records from spectrum plot.</span></span></code></pre></div>
 <p><img src="ggvariant_files/figure-html/spectrum-facet-1.png" class="r-plt" alt="" width="100%"></p>
@@ -303,7 +330,7 @@ samples, with the most frequently altered genes at the top.
 <code><a href="../reference/plot_oncoprint.html">plot_waterfall()</a></code> is the same function under its other
 common name. A gene with more than one variant in a sample is shown as
 <code>Multi_Hit</code>:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_oncoprint.html">plot_oncoprint</a></span><span class="op">(</span><span class="va">variants</span>, top_n <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ggvariant_files/figure-html/oncoprint-1.png" class="r-plt" alt="" width="100%"></p>
 <p>To add clinical data under the matrix, pass a data frame with a
@@ -315,13 +342,13 @@ common name. A gene with more than one variant in a sample is shown as
 <p><code><a href="../reference/plot_tmb.html">plot_tmb()</a></code> counts the variants in each sample. Give the
 size of the sequenced region as <code>mb_size</code> to show mutations
 per megabase:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_tmb.html">plot_tmb</a></span><span class="op">(</span><span class="va">variants</span>, mb_size <span class="op">=</span> <span class="fl">38</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ggvariant_files/figure-html/tmb-1.png" class="r-plt" alt="" width="100%"></p>
 <p>Both plots only know about samples that have at least one variant. If
 your cohort includes samples without any, name all of its samples in
 <code>cohort</code> so that they are shown as well:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_tmb.html">plot_tmb</a></span><span class="op">(</span><span class="va">variants</span>, mb_size <span class="op">=</span> <span class="fl">38</span>,</span>
 <span>         cohort <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TUMOR_S1"</span>, <span class="st">"TUMOR_S2"</span>, <span class="st">"TUMOR_S3"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ggvariant_files/figure-html/tmb-cohort-1.png" class="r-plt" alt="" width="100%"></p>
@@ -334,7 +361,7 @@ your cohort includes samples without any, name all of its samples in
 wraps the output in a <code>plotly</code> interactive plot. This is
 ideal for sharing with collaborators who don’t use R — simply save as an
 HTML file and send it.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Requires the plotly package</span></span>
 <span><span class="co"># install.packages("plotly")</span></span>
 <span></span>
@@ -347,7 +374,7 @@ HTML file and send it.</p>
 <div class="section level3">
 <h3 id="access-the-built-in-palettes">Access the built-in palettes<a class="anchor" aria-label="anchor" href="#access-the-built-in-palettes"></a>
 </h3>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># See the consequence colour palette</span></span>
 <span><span class="fu"><a href="../reference/gv_palette.html">gv_palette</a></span><span class="op">(</span><span class="st">"consequence"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        missense_variant                missense       Missense_Mutation </span></span>
@@ -383,7 +410,7 @@ HTML file and send it.</p>
 </h3>
 <p><code><a href="../reference/theme_ggvariant.html">theme_ggvariant()</a></code> is exported so you can apply the same
 clean look to any ggplot2 figure in your analysis:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">my_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_ggvariant.html">theme_ggvariant</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -411,31 +438,37 @@ clean look to any ggplot2 figure in your analysis:</p>
 <code>gvf</code> data frame</td>
 </tr>
 <tr class="even">
+<td><code><a href="../reference/read_maf.html">read_maf()</a></code></td>
+<td>MAF file path</td>
+<td>
+<code>gvf</code> data frame</td>
+</tr>
+<tr class="odd">
 <td><code><a href="../reference/coerce_variants.html">coerce_variants()</a></code></td>
 <td>Any data frame</td>
 <td>
 <code>gvf</code> data frame</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code><a href="../reference/plot_lollipop.html">plot_lollipop()</a></code></td>
 <td>
 <code>gvf</code> + gene name</td>
 <td>Lollipop <code>ggplot</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="../reference/plot_consequence_summary.html">plot_consequence_summary()</a></code></td>
 <td><code>gvf</code></td>
 <td>Stacked bar <code>ggplot</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code><a href="../reference/plot_variant_spectrum.html">plot_variant_spectrum()</a></code></td>
 <td><code>gvf</code></td>
 <td>SBS spectrum <code>ggplot</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="../reference/plot_oncoprint.html">plot_oncoprint()</a></code> / <code><a href="../reference/plot_oncoprint.html">plot_waterfall()</a></code>
 </td>
@@ -443,18 +476,18 @@ clean look to any ggplot2 figure in your analysis:</p>
 <td>Gene-by-sample <code>ggplot</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code><a href="../reference/plot_tmb.html">plot_tmb()</a></code></td>
 <td><code>gvf</code></td>
 <td>Per-sample burden <code>ggplot</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="../reference/gv_palette.html">gv_palette()</a></code></td>
 <td>palette type</td>
 <td>Colour vector</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code><a href="../reference/theme_ggvariant.html">theme_ggvariant()</a></code></td>
 <td>—</td>
 <td>
@@ -470,7 +503,7 @@ freely with standard <code>ggplot2</code> syntax, and use
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>

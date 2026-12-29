@@ -162,7 +162,8 @@ consequences. *Bioinformatics*, 33(13), 2037-2039.
 [`plot_consequence_summary()`](https://josh45-source.github.io/ggvariant/reference/plot_consequence_summary.md)
 
 Other ggvariant input:
-[`coerce_variants()`](https://josh45-source.github.io/ggvariant/reference/coerce_variants.md)
+[`coerce_variants()`](https://josh45-source.github.io/ggvariant/reference/coerce_variants.md),
+[`read_maf()`](https://josh45-source.github.io/ggvariant/reference/read_maf.md)
 
 ## Examples
 
@@ -170,7 +171,7 @@ Other ggvariant input:
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [11ms]
+#> ✔ Reading VCF: example.vcf [10ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 head(variants)
@@ -186,7 +187,7 @@ head(variants)
 # Use the most severe annotation of each variant
 variants <- read_vcf(vcf_file, annotation = "most_severe")
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [11ms]
+#> ✔ Reading VCF: example.vcf [10ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 ```

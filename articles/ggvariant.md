@@ -3,12 +3,12 @@
 ## Overview
 
 This vignette walks through a complete `ggvariant` workflow: loading
-variant data from a VCF file or a data frame, plotting variant positions
-along a gene, summarising consequences across samples and genes,
-visualising the mutational spectrum, and comparing samples across a
-cohort. By the end you will have produced each of the package’s core
-plot types against the bundled example data and know how to point them
-at your own.
+variant data from a VCF file, a MAF file or a data frame, plotting
+variant positions along a gene, summarising consequences across samples
+and genes, visualising the mutational spectrum, and comparing samples
+across a cohort. By the end you will have produced each of the package’s
+core plot types against the bundled example data and know how to point
+them at your own.
 
 ## Installation
 
@@ -44,7 +44,7 @@ a small made-up example with two tumour samples.
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants  <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [27ms]
+#> ✔ Reading VCF: example.vcf [26ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 
@@ -64,7 +64,43 @@ with columns for chromosome, position, alleles, consequence, gene, and
 sample name. Because it is a standard data frame, you can filter,
 subset, and manipulate it with any R tools you already know.
 
-### Option 2: From a data frame or Excel export
+### Option 2: From a MAF file
+
+Many cancer cohorts, such as those of The Cancer Genome Atlas (TCGA),
+are shared as MAF files.
+[`read_maf()`](https://josh45-source.github.io/ggvariant/reference/read_maf.md)
+reads them into the same format:
+
+``` r
+
+maf_file <- system.file("extdata", "example.maf", package = "ggvariant")
+cohort   <- read_maf(maf_file)
+#> Loaded 16 variant records from 8 samples.
+head(cohort)
+#> <gvf: 6 variants, 3 samples, 4 chromosomes, 4 genes>
+#>   chrom       pos ref alt       consequence   gene      sample protein_pos
+#> 1    17   7578406   C   T Missense_Mutation   TP53 PATIENT_S01         175
+#> 2     3 178936091   G   A Missense_Mutation PIK3CA PATIENT_S01         545
+#> 3    17   7577538   C   T Missense_Mutation   TP53 PATIENT_S02         248
+#> 4    12  25398284   C   T Missense_Mutation   KRAS PATIENT_S02          12
+#> 5    17   7577120   C   T Missense_Mutation   TP53 PATIENT_S03         273
+#> 6     7  55259515   T   G Missense_Mutation   EGFR PATIENT_S03         858
+```
+
+This bundled file is a small made-up cohort of well-known cancer
+mutations. Protein positions are included, so
+[`plot_lollipop()`](https://josh45-source.github.io/ggvariant/reference/plot_lollipop.md)
+can draw them directly:
+
+``` r
+
+plot_lollipop(cohort, gene = "TP53", position = "protein",
+              protein_length = 393)
+```
+
+![](ggvariant_files/figure-html/maf-lollipop-1.png)
+
+### Option 3: From a data frame or Excel export
 
 If your variants are in a spreadsheet or the output of another tool, use
 [`coerce_variants()`](https://josh45-source.github.io/ggvariant/reference/coerce_variants.md)
@@ -373,6 +409,7 @@ ggplot(my_data, aes(x, y)) +
 | Function | Input | Output |
 |----|----|----|
 | [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md) | VCF file path | `gvf` data frame |
+| [`read_maf()`](https://josh45-source.github.io/ggvariant/reference/read_maf.md) | MAF file path | `gvf` data frame |
 | [`coerce_variants()`](https://josh45-source.github.io/ggvariant/reference/coerce_variants.md) | Any data frame | `gvf` data frame |
 | [`plot_lollipop()`](https://josh45-source.github.io/ggvariant/reference/plot_lollipop.md) | `gvf` + gene name | Lollipop `ggplot` |
 | [`plot_consequence_summary()`](https://josh45-source.github.io/ggvariant/reference/plot_consequence_summary.md) | `gvf` | Stacked bar `ggplot` |

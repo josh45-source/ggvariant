@@ -14,6 +14,9 @@ function accepts.
 - [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
   : Read a VCF file into a tidy variant data frame
 
+- [`read_maf()`](https://josh45-source.github.io/ggvariant/reference/read_maf.md)
+  : Read a MAF file into a tidy variant data frame
+
 - [`coerce_variants()`](https://josh45-source.github.io/ggvariant/reference/coerce_variants.md)
   :
 

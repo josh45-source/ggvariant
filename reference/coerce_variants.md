@@ -69,6 +69,7 @@ name that you give explicitly must exist in `x`.
 [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
 
 Other ggvariant input:
+[`read_maf()`](https://josh45-source.github.io/ggvariant/reference/read_maf.md),
 [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
 
 ## Examples

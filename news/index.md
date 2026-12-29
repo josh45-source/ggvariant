@@ -30,6 +30,11 @@
   contain them, and `plot_lollipop(position = "protein")` draws the
   variants at those amino acid positions
   ([\#17](https://github.com/josh45-source/ggvariant/issues/17)).
+- New
+  [`read_maf()`](https://josh45-source.github.io/ggvariant/reference/read_maf.md)
+  reads plain or gzipped MAF files, the format in which many cancer
+  cohorts are shared
+  ([\#18](https://github.com/josh45-source/ggvariant/issues/18)).
 - [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md)
   draws unaltered cells in light grey instead of leaving them blank
   ([\#15](https://github.com/josh45-source/ggvariant/issues/15)).

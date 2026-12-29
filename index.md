@@ -56,6 +56,8 @@ maps your column names onto the same tidy format instead.
   extracts SnpEff (`ANN`), VEP (`CSQ`) or bcftools (`BCSQ`) annotations
   automatically. Other INFO fields can be added as columns with
   `info_fields`.
+  [`read_maf()`](https://josh45-source.github.io/ggvariant/reference/read_maf.md)
+  reads the MAF files in which many cancer cohorts are shared.
   [`coerce_variants()`](https://josh45-source.github.io/ggvariant/reference/coerce_variants.md)
   remaps an existing data frame’s columns onto the same format.
 - **Plots** —
