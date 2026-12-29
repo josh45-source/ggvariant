@@ -48,6 +48,10 @@
 <li>
 <code><a href="../reference/plot_oncoprint.html">plot_oncoprint()</a></code> and <code><a href="../reference/plot_tmb.html">plot_tmb()</a></code> gain a <code>cohort</code> argument that names every sample in the cohort, so that samples with no variants are shown too (<a href="https://github.com/josh45-source/ggvariant/issues/15" class="external-link">#15</a>).</li>
 <li>
+<code><a href="../reference/read_vcf.html">read_vcf()</a></code> gains an <code>annotation</code> argument: <code>"most_severe"</code> uses the most severe annotation of each allele, in Ensembl’s order, instead of the first one listed (<a href="https://github.com/josh45-source/ggvariant/issues/16" class="external-link">#16</a>).</li>
+<li>
+<code><a href="../reference/read_vcf.html">read_vcf()</a></code> reads consequences and genes from <code>bcftools csq</code> files (<code>BCSQ</code>) (<a href="https://github.com/josh45-source/ggvariant/issues/16" class="external-link">#16</a>).</li>
+<li>
 <code><a href="../reference/plot_oncoprint.html">plot_oncoprint()</a></code> draws unaltered cells in light grey instead of leaving them blank (<a href="https://github.com/josh45-source/ggvariant/issues/15" class="external-link">#15</a>).</li>
 </ul></div>
 <div class="section level3">
@@ -56,7 +60,7 @@
 <ul><li>
 <code><a href="../reference/read_vcf.html">read_vcf()</a></code> no longer attaches every allele of a multi-allelic site to every sample with a non-reference genotype. Each sample now gets only the alleles in its own genotype (<a href="https://github.com/josh45-source/ggvariant/issues/5" class="external-link">#5</a>).</li>
 <li>
-<code><a href="../reference/read_vcf.html">read_vcf()</a></code> now matches <code>ANN</code>/<code>CSQ</code> annotations to the ALT allele they describe, and reads the subfield order from the header instead of assuming it. bcftools <code>BCSQ</code> fields are no longer misread as <code>CSQ</code>, and empty gene symbols become <code>NA</code> (<a href="https://github.com/josh45-source/ggvariant/issues/6" class="external-link">#6</a>).</li>
+<code><a href="../reference/read_vcf.html">read_vcf()</a></code> now matches <code>ANN</code>/<code>CSQ</code> annotations to the ALT allele they describe, and reads the subfield order from the header instead of assuming it. Empty gene symbols become <code>NA</code> (<a href="https://github.com/josh45-source/ggvariant/issues/6" class="external-link">#6</a>).</li>
 <li>
 <code><a href="../reference/read_vcf.html">read_vcf()</a></code> no longer marks every sample as carrying a record that has no <code>GT</code> field, as in Strelka somatic calls. Such records are kept once with <code>sample = NA</code>, and a warning is given (<a href="https://github.com/josh45-source/ggvariant/issues/7" class="external-link">#7</a>).</li>
 <li>

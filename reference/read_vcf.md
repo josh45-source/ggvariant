@@ -8,7 +8,13 @@ who already have variant data in a plain `data.frame` or `tibble`, see
 ## Usage
 
 ``` r
-read_vcf(path, samples = NULL, pass_only = TRUE, info_fields = NULL)
+read_vcf(
+  path,
+  samples = NULL,
+  pass_only = TRUE,
+  info_fields = NULL,
+  annotation = c("first", "most_severe")
+)
 ```
 
 ## Arguments
@@ -31,11 +37,19 @@ read_vcf(path, samples = NULL, pass_only = TRUE, info_fields = NULL)
 
   Character vector of INFO field IDs to expand into columns of the
   returned `gvf` object, or `"all"` to expand all INFO fields present in
-  the file. `NULL` (default) adds no extra INFO columns (`ANN`/`CSQ`
-  annotations are still parsed into `gene` and `consequence`). At
-  multi-allelic sites, fields declared `Number=A` in the header (such as
-  `AF`) are split so that each row holds the value for its own ALT
-  allele.
+  the file. `NULL` (default) adds no extra INFO columns (`ANN`, `CSQ`
+  and `BCSQ` annotations are still parsed into `gene` and
+  `consequence`). At multi-allelic sites, fields declared `Number=A` in
+  the header (such as `AF`) are split so that each row holds the value
+  for its own ALT allele.
+
+- annotation:
+
+  Which annotation to use when an allele has several, for example one
+  per transcript: `"first"` (default) takes the first one listed,
+  `"most_severe"` the one whose consequence ranks highest in Ensembl's
+  order of severity. Both `gene` and `consequence` come from the chosen
+  annotation.
 
 ## Value
 
@@ -72,11 +86,11 @@ A `gvf` (genomic variant frame) — a `data.frame` with columns:
 
 - consequence:
 
-  Variant consequence if ANN/CSQ INFO field is present
+  Variant consequence if an ANN, CSQ or BCSQ INFO field is present
 
 - gene:
 
-  Gene symbol if ANN/CSQ INFO field is present
+  Gene symbol if an ANN, CSQ or BCSQ INFO field is present
 
 Additional columns are appended when `info_fields` is non-`NULL`.
 
@@ -85,9 +99,18 @@ Additional columns are appended when `info_fields` is non-`NULL`.
 **Multi-allelic sites** are split into one row per ALT allele. A sample
 is attached to a row only if its genotype contains that specific allele.
 
-**Annotations.** The order of the `ANN`/`CSQ` subfields is read from the
-`##INFO` header line, falling back to the SnpEff/VEP default order. Each
-row takes the first annotation listed for its own ALT allele.
+**Annotations** are read from SnpEff (`ANN`), VEP (`CSQ`) or
+`bcftools csq` (`BCSQ`), in that order if a record has more than one.
+The order of the subfields is read from the `##INFO` header line,
+falling back to each tool's default. Each row takes an annotation of its
+own ALT allele; `annotation` decides which one if there are several.
+
+The short consequence names in `BCSQ` are converted to the terms that
+VEP and SnpEff use, such as `missense_variant`. `bcftools csq` often
+lists `splice_region` before the coding consequence of the same variant,
+so `annotation = "most_severe"` is usually the better choice for its
+files. It can also record which consequence applies to each haplotype of
+a sample; this is not used.
 
 **Records without genotypes.** Some callers (e.g. Strelka somatic calls)
 write sample columns without a `GT` field. Those records do not say
@@ -112,6 +135,10 @@ iso-3. *Fly*, 6(2), 80-92.
 McLaren W, Gil L, Hunt SE, et al. (2016). The Ensembl Variant Effect
 Predictor. *Genome Biology*, 17(1), 122.
 [doi:10.1186/s13059-016-0974-4](https://doi.org/10.1186/s13059-016-0974-4)
+
+Danecek P, McCarthy SA (2017). BCFtools/csq: haplotype-aware variant
+consequences. *Bioinformatics*, 33(13), 2037-2039.
+[doi:10.1093/bioinformatics/btx100](https://doi.org/10.1093/bioinformatics/btx100)
 
 ## See also
 
@@ -140,4 +167,11 @@ head(variants)
 #> 4 chr13 32914437  GT   G  175   PASS frameshift_variant BRCA2 TUMOR_S1
 #> 5 chr17 41244000  AT   A  310   PASS frameshift_variant BRCA1 TUMOR_S1
 #> 6  chr7 55242465   C   A   90   PASS synonymous_variant  EGFR TUMOR_S1
+
+# Use the most severe annotation of each variant
+variants <- read_vcf(vcf_file, annotation = "most_severe")
+#> ℹ Reading VCF: example.vcf
+#> ✔ Reading VCF: example.vcf [7ms]
+#> 
+#> Loaded 19 variant records across 7 chromosomes.
 ```

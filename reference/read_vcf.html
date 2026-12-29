@@ -55,7 +55,13 @@ who already have variant data in a plain <code>data.frame</code> or <code>tibble
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">read_vcf</span><span class="op">(</span><span class="va">path</span>, samples <span class="op">=</span> <span class="cn">NULL</span>, pass_only <span class="op">=</span> <span class="cn">TRUE</span>, info_fields <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">read_vcf</span><span class="op">(</span></span>
+<span>  <span class="va">path</span>,</span>
+<span>  samples <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  pass_only <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  info_fields <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  annotation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"first"</span>, <span class="st">"most_severe"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -79,10 +85,17 @@ equal to <code>"PASS"</code> or <code>"."</code> are retained.</p></dd>
 <dt id="arg-info-fields">info_fields<a class="anchor" aria-label="anchor" href="#arg-info-fields"></a></dt>
 <dd><p>Character vector of INFO field IDs to expand into columns
 of the returned <code>gvf</code> object, or <code>"all"</code> to expand all INFO fields present
-in the file. <code>NULL</code> (default) adds no extra INFO columns (<code>ANN</code>/<code>CSQ</code>
-annotations are still parsed into <code>gene</code> and <code>consequence</code>). At
+in the file. <code>NULL</code> (default) adds no extra INFO columns (<code>ANN</code>, <code>CSQ</code> and
+<code>BCSQ</code> annotations are still parsed into <code>gene</code> and <code>consequence</code>). At
 multi-allelic sites, fields declared <code>Number=A</code> in the header (such as
 <code>AF</code>) are split so that each row holds the value for its own ALT allele.</p></dd>
+
+
+<dt id="arg-annotation">annotation<a class="anchor" aria-label="anchor" href="#arg-annotation"></a></dt>
+<dd><p>Which annotation to use when an allele has several, for
+example one per transcript: <code>"first"</code> (default) takes the first one listed,
+<code>"most_severe"</code> the one whose consequence ranks highest in Ensembl's order
+of severity. Both <code>gene</code> and <code>consequence</code> come from the chosen annotation.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -110,10 +123,11 @@ multi-allelic sites, fields declared <code>Number=A</code> in the header (such a
 or the record has no GT field to say which samples carry it)</p></dd>
 
 <dt>consequence</dt>
-<dd><p>Variant consequence if ANN/CSQ INFO field is present</p></dd>
+<dd><p>Variant consequence if an ANN, CSQ or BCSQ INFO field
+is present</p></dd>
 
 <dt>gene</dt>
-<dd><p>Gene symbol if ANN/CSQ INFO field is present</p></dd>
+<dd><p>Gene symbol if an ANN, CSQ or BCSQ INFO field is present</p></dd>
 
 
 </dl><p>Additional columns are appended when <code>info_fields</code> is non-<code>NULL</code>.</p>
@@ -122,9 +136,17 @@ or the record has no GT field to say which samples carry it)</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>Multi-allelic sites</strong> are split into one row per ALT allele. A sample is
 attached to a row only if its genotype contains that specific allele.</p>
-<p><strong>Annotations.</strong> The order of the <code>ANN</code>/<code>CSQ</code> subfields is read from the
-<code>##INFO</code> header line, falling back to the SnpEff/VEP default order. Each row
-takes the first annotation listed for its own ALT allele.</p>
+<p><strong>Annotations</strong> are read from SnpEff (<code>ANN</code>), VEP (<code>CSQ</code>) or <code>bcftools csq</code>
+(<code>BCSQ</code>), in that order if a record has more than one. The order of the
+subfields is read from the <code>##INFO</code> header line, falling back to each tool's
+default. Each row takes an annotation of its own ALT allele; <code>annotation</code>
+decides which one if there are several.</p>
+<p>The short consequence names in <code>BCSQ</code> are converted to the terms that VEP and
+SnpEff use, such as <code>missense_variant</code>. <code>bcftools csq</code> often lists
+<code>splice_region</code> before the coding consequence of the same variant, so
+<code>annotation = "most_severe"</code> is usually the better choice for its files. It
+can also record which consequence applies to each haplotype of a sample; this
+is not used.</p>
 <p><strong>Records without genotypes.</strong> Some callers (e.g. Strelka somatic calls)
 write sample columns without a <code>GT</code> field. Those records do not say which
 samples carry the variant, so they are kept once with <code>sample = NA</code> and a
@@ -143,6 +165,9 @@ iso-3. <em>Fly</em>, 6(2), 80-92. <a href="https://doi.org/10.4161/fly.19695" cl
 <p>McLaren W, Gil L, Hunt SE, et al. (2016). The Ensembl Variant Effect
 Predictor. <em>Genome Biology</em>, 17(1), 122.
 <a href="https://doi.org/10.1186/s13059-016-0974-4" class="external-link">doi:10.1186/s13059-016-0974-4</a></p>
+<p>Danecek P, McCarthy SA (2017). BCFtools/csq: haplotype-aware variant
+consequences. <em>Bioinformatics</em>, 33(13), 2037-2039.
+<a href="https://doi.org/10.1093/bioinformatics/btx100" class="external-link">doi:10.1093/bioinformatics/btx100</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -168,6 +193,13 @@ Predictor. <em>Genome Biology</em>, 17(1), 122.
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4 chr13 32914437  GT   G  175   PASS frameshift_variant BRCA2 TUMOR_S1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5 chr17 41244000  AT   A  310   PASS frameshift_variant BRCA1 TUMOR_S1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6  chr7 55242465   C   A   90   PASS synonymous_variant  EGFR TUMOR_S1</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Use the most severe annotation of each variant</span></span></span>
+<span class="r-in"><span><span class="va">variants</span> <span class="op">&lt;-</span> <span class="fu">read_vcf</span><span class="op">(</span><span class="va">vcf_file</span>, annotation <span class="op">=</span> <span class="st">"most_severe"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span> <span style="color: #B2B2B2;">[7ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Loaded 19 variant records across 7 chromosomes.</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

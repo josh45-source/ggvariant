@@ -104,9 +104,11 @@ them at your own.</p>
 <p><code><a href="../reference/read_vcf.html">read_vcf()</a></code> parses standard VCF v4.x files — including
 gzipped files and multi-sample VCFs — and returns a tidy data frame
 called a <code>gvf</code> object. Functional annotations from SnpEff
-(<code>ANN</code>) or VEP (<code>CSQ</code>) INFO fields are extracted
-automatically. The bundled file is a small made-up example with two
-tumour samples.</p>
+(<code>ANN</code>), VEP (<code>CSQ</code>) or <code>bcftools csq</code>
+(<code>BCSQ</code>) INFO fields are extracted automatically. A variant
+often has several annotations, one per transcript. The first one is used
+unless you set <code>annotation = "most_severe"</code>. The bundled file
+is a small made-up example with two tumour samples.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vcf_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"example.vcf"</span>, package <span class="op">=</span> <span class="st">"ggvariant"</span><span class="op">)</span></span>
 <span><span class="va">variants</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_vcf.html">read_vcf</a></span><span class="op">(</span><span class="va">vcf_file</span><span class="op">)</span></span>

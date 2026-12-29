@@ -33,9 +33,11 @@ library(ggvariant)
 [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
 parses standard VCF v4.x files — including gzipped files and
 multi-sample VCFs — and returns a tidy data frame called a `gvf` object.
-Functional annotations from SnpEff (`ANN`) or VEP (`CSQ`) INFO fields
-are extracted automatically. The bundled file is a small made-up example
-with two tumour samples.
+Functional annotations from SnpEff (`ANN`), VEP (`CSQ`) or
+`bcftools csq` (`BCSQ`) INFO fields are extracted automatically. A
+variant often has several annotations, one per transcript. The first one
+is used unless you set `annotation = "most_severe"`. The bundled file is
+a small made-up example with two tumour samples.
 
 ``` r
 

@@ -53,8 +53,9 @@ maps your column names onto the same tidy format instead.
 - **Reading and coercing variants** —
   [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
   parses VCF v4.x files, including gzipped and multi-sample files, and
-  extracts SnpEff (`ANN`) or VEP (`CSQ`) annotations automatically.
-  Other INFO fields can be added as columns with `info_fields`.
+  extracts SnpEff (`ANN`), VEP (`CSQ`) or bcftools (`BCSQ`) annotations
+  automatically. Other INFO fields can be added as columns with
+  `info_fields`.
   [`coerce_variants()`](https://josh45-source.github.io/ggvariant/reference/coerce_variants.md)
   remaps an existing data frame’s columns onto the same format.
 - **Plots** —
