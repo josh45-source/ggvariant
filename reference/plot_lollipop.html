@@ -61,7 +61,8 @@ annotations when domain boundaries are supplied.</p>
 <span>  protein_length <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  stack_dots <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  interactive <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  interactive <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  position <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"genomic"</span>, <span class="st">"protein"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -72,7 +73,8 @@ annotations when domain boundaries are supplied.</p>
 <dl><dt id="arg-variants">variants<a class="anchor" aria-label="anchor" href="#arg-variants"></a></dt>
 <dd><p>A <code>gvf</code> object from <code><a href="read_vcf.html">read_vcf()</a></code> or <code><a href="coerce_variants.html">coerce_variants()</a></code>,
 or any <code>data.frame</code> with columns <code>pos</code>, <code>consequence</code>, and optionally
-<code>gene</code>, <code>sample</code>, <code>ref</code> and <code>alt</code>.</p></dd>
+<code>gene</code>, <code>sample</code>, <code>ref</code> and <code>alt</code>. <code>position = "protein"</code> needs a
+<code>protein_pos</code> column instead of <code>pos</code>.</p></dd>
 
 
 <dt id="arg-gene">gene<a class="anchor" aria-label="anchor" href="#arg-gene"></a></dt>
@@ -83,7 +85,8 @@ a <code>gene</code> column, the most-mutated gene is chosen automatically.</p></
 <dt id="arg-domains">domains<a class="anchor" aria-label="anchor" href="#arg-domains"></a></dt>
 <dd><p>A <code>data.frame</code> with columns <code>name</code>, <code>start</code>, <code>end</code> (amino
 acid positions) for domain annotation. <code>NULL</code> (default) omits domains.
-They must be on the same scale as <code>pos</code>: domains that lie entirely away
+They must be on the same scale as the variants, so genomic positions need
+<code>position = "protein"</code>. Domains that lie entirely away
 from the variants, such as amino acid domains on genomic positions, are
 left out with a warning.</p></dd>
 
@@ -101,12 +104,9 @@ colour per category for any other column.</p></dd>
 
 <dt id="arg-protein-length">protein_length<a class="anchor" aria-label="anchor" href="#arg-protein-length"></a></dt>
 <dd><p>Integer. Total length of the protein in amino acids,
-used to scale the x-axis. If <code>NULL</code> (default), the x-axis covers the range
-of the variants and is labelled "Genomic position", since <code>pos</code> is assumed
-to be a raw genomic coordinate. Supplying <code>protein_length</code> is taken as a
-signal that <code>pos</code> has already been rescaled to protein coordinates (as
-in the <code>@examples</code> below), and labels the x-axis "Amino acid position"
-instead.</p></dd>
+used to scale the x-axis. If <code>NULL</code> (default), a protein is drawn up to the
+last variant or domain. With <code>position = "genomic"</code>, supplying it means that
+<code>pos</code> already holds amino acid positions, and the x-axis is labelled so.</p></dd>
 
 
 <dt id="arg-stack-dots">stack_dots<a class="anchor" aria-label="anchor" href="#arg-stack-dots"></a></dt>
@@ -121,6 +121,15 @@ are stacked vertically (beeswarm-style) rather than overlapping.</p></dd>
 <dt id="arg-interactive">interactive<a class="anchor" aria-label="anchor" href="#arg-interactive"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, returns a <code>plotly</code> interactive plot
 (requires the <code>plotly</code> package).</p></dd>
+
+
+<dt id="arg-position">position<a class="anchor" aria-label="anchor" href="#arg-position"></a></dt>
+<dd><p>What to draw along the x-axis: <code>"genomic"</code> (default) uses
+the <code>pos</code> column, <code>"protein"</code> the amino acid positions in <code>protein_pos</code>,
+which <code><a href="read_vcf.html">read_vcf()</a></code> takes from the annotation. Variants with no protein
+position, such as intronic ones, are then left out with a message.
+A warning is given if the positions come from more than one <code>transcript</code>,
+because their numbering can differ.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -155,7 +164,7 @@ D523-D534. <a href="https://doi.org/10.1093/nar/gkae997" class="external-link">d
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">vcf_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"example.vcf"</span>, package <span class="op">=</span> <span class="st">"ggvariant"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">variants</span> <span class="op">&lt;-</span> <span class="fu"><a href="read_vcf.html">read_vcf</a></span><span class="op">(</span><span class="va">vcf_file</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span> <span style="color: #B2B2B2;">[7ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span> <span style="color: #B2B2B2;">[10ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Loaded 19 variant records across 7 chromosomes.</span>
 <span class="r-in"><span></span></span>
@@ -171,7 +180,7 @@ D523-D534. <a href="https://doi.org/10.1093/nar/gkae997" class="external-link">d
 <span class="r-in"><span><span class="co"># With domain annotation: variants and domains in amino acid positions</span></span></span>
 <span class="r-in"><span><span class="va">tp53</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  gene        <span class="op">=</span> <span class="st">"TP53"</span>,</span></span>
-<span class="r-in"><span>  pos         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">175</span>, <span class="fl">213</span>, <span class="fl">248</span>, <span class="fl">273</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  protein_pos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">175</span>, <span class="fl">213</span>, <span class="fl">248</span>, <span class="fl">273</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  consequence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"missense_variant"</span>, <span class="st">"stop_gained"</span>,</span></span>
 <span class="r-in"><span>                  <span class="st">"missense_variant"</span>, <span class="st">"missense_variant"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
@@ -180,7 +189,8 @@ D523-D534. <a href="https://doi.org/10.1093/nar/gkae997" class="external-link">d
 <span class="r-in"><span>  start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">102</span>, <span class="fl">323</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  end   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">67</span>, <span class="fl">292</span>, <span class="fl">356</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">plot_lollipop</span><span class="op">(</span><span class="va">tp53</span>, domains <span class="op">=</span> <span class="va">tp53_domains</span>, protein_length <span class="op">=</span> <span class="fl">393</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">plot_lollipop</span><span class="op">(</span><span class="va">tp53</span>, position <span class="op">=</span> <span class="st">"protein"</span>, domains <span class="op">=</span> <span class="va">tp53_domains</span>,</span></span>
+<span class="r-in"><span>              protein_length <span class="op">=</span> <span class="fl">393</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> No gene specified; using most-mutated gene: <span style="color: #0000BB;">"TP53"</span></span>
 <span class="r-plt img"><img src="plot_lollipop-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>

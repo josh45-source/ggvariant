@@ -95,7 +95,8 @@ multi-allelic sites, fields declared <code>Number=A</code> in the header (such a
 <dd><p>Which annotation to use when an allele has several, for
 example one per transcript: <code>"first"</code> (default) takes the first one listed,
 <code>"most_severe"</code> the one whose consequence ranks highest in Ensembl's order
-of severity. Both <code>gene</code> and <code>consequence</code> come from the chosen annotation.</p></dd>
+of severity. <code>gene</code>, <code>consequence</code>, <code>protein_pos</code> and <code>transcript</code> all come
+from the chosen annotation.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -129,6 +130,14 @@ is present</p></dd>
 <dt>gene</dt>
 <dd><p>Gene symbol if an ANN, CSQ or BCSQ INFO field is present</p></dd>
 
+<dt>protein_pos</dt>
+<dd><p>Position of the first affected amino acid. Only
+present if the annotations of the file contain protein positions</p></dd>
+
+<dt>transcript</dt>
+<dd><p>Transcript (or other feature) that the annotation
+refers to. Only present if the annotations of the file name one</p></dd>
+
 
 </dl><p>Additional columns are appended when <code>info_fields</code> is non-<code>NULL</code>.</p>
     </div>
@@ -147,6 +156,9 @@ SnpEff use, such as <code>missense_variant</code>. <code>bcftools csq</code> oft
 <code>annotation = "most_severe"</code> is usually the better choice for its files. It
 can also record which consequence applies to each haplotype of a sample; this
 is not used.</p>
+<p><strong>Protein positions</strong> are counted along the transcript of the chosen
+annotation, so they can only be compared between variants annotated on the
+same <code>transcript</code>. See <code>position</code> in <code><a href="plot_lollipop.html">plot_lollipop()</a></code>.</p>
 <p><strong>Records without genotypes.</strong> Some callers (e.g. Strelka somatic calls)
 write sample columns without a <code>GT</code> field. Those records do not say which
 samples carry the variant, so they are kept once with <code>sample = NA</code> and a
@@ -181,7 +193,7 @@ consequences. <em>Bioinformatics</em>, 33(13), 2037-2039.
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">vcf_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"example.vcf"</span>, package <span class="op">=</span> <span class="st">"ggvariant"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">variants</span> <span class="op">&lt;-</span> <span class="fu">read_vcf</span><span class="op">(</span><span class="va">vcf_file</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span> <span style="color: #B2B2B2;">[8ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span> <span style="color: #B2B2B2;">[11ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Loaded 19 variant records across 7 chromosomes.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">variants</span><span class="op">)</span></span></span>
@@ -197,7 +209,7 @@ consequences. <em>Bioinformatics</em>, 33(13), 2037-2039.
 <span class="r-in"><span><span class="co"># Use the most severe annotation of each variant</span></span></span>
 <span class="r-in"><span><span class="va">variants</span> <span class="op">&lt;-</span> <span class="fu">read_vcf</span><span class="op">(</span><span class="va">vcf_file</span>, annotation <span class="op">=</span> <span class="st">"most_severe"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span> <span style="color: #B2B2B2;">[7ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span> <span style="color: #B2B2B2;">[11ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Loaded 19 variant records across 7 chromosomes.</span>
 <span class="r-in"><span></span></span>

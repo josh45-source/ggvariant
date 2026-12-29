@@ -25,6 +25,11 @@
 - [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
   reads consequences and genes from `bcftools csq` files (`BCSQ`)
   ([\#16](https://github.com/josh45-source/ggvariant/issues/16)).
+- [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
+  adds `protein_pos` and `transcript` columns when the annotations
+  contain them, and `plot_lollipop(position = "protein")` draws the
+  variants at those amino acid positions
+  ([\#17](https://github.com/josh45-source/ggvariant/issues/17)).
 - [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md)
   draws unaltered cells in light grey instead of leaving them blank
   ([\#15](https://github.com/josh45-source/ggvariant/issues/15)).

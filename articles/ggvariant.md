@@ -44,7 +44,7 @@ a small made-up example with two tumour samples.
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants  <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [20ms]
+#> ✔ Reading VCF: example.vcf [27ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 
@@ -111,16 +111,26 @@ columns in amino acid coordinates.
 
 The variants must then be in amino acid coordinates too. A VCF holds
 genomic positions, and these cannot simply be rescaled to a protein,
-because genes contain introns and may lie on the reverse strand. Take
-the residue number from your annotation instead, such as VEP’s
-`Protein_position` or the number in an HGVS term like `p.Arg273His`.
-Here are four well-known TP53 mutations:
+because genes contain introns and may lie on the reverse strand. If your
+file was annotated with VEP, SnpEff or `bcftools csq`,
+[`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
+takes the residue number from the annotation and stores it in
+`protein_pos`. Use `position = "protein"` to plot it:
+
+``` r
+
+variants <- read_vcf("my_annotated.vcf")
+plot_lollipop(variants, gene = "TP53", position = "protein")
+```
+
+The bundled example file has no protein positions, so here are four
+well-known TP53 mutations with the column added by hand:
 
 ``` r
 
 tp53 <- data.frame(
   gene        = "TP53",
-  pos         = c(175, 213, 248, 273),  # R175H, R213*, R248Q, R273H
+  protein_pos = c(175, 213, 248, 273),  # R175H, R213*, R248Q, R273H
   consequence = c("missense_variant", "stop_gained",
                   "missense_variant", "missense_variant")
 )
@@ -131,14 +141,17 @@ tp53_domains <- data.frame(
   end   = c(67,  292, 356)
 )
 
-plot_lollipop(tp53, domains = tp53_domains, protein_length = 393)
+plot_lollipop(tp53, position = "protein", domains = tp53_domains,
+              protein_length = 393)
 #> No gene specified; using most-mutated gene: "TP53"
 ```
 
 ![](ggvariant_files/figure-html/lollipop-domains-1.png)
 
-Setting `protein_length` draws the whole protein and labels the axis
-“Amino acid position”.
+`protein_length` draws the protein to its full length. Amino acids are
+numbered along one transcript, so
+[`plot_lollipop()`](https://josh45-source.github.io/ggvariant/reference/plot_lollipop.md)
+warns you if a gene’s positions come from several transcripts.
 
 ### Colouring by sample
 

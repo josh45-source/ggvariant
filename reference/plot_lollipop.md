@@ -16,7 +16,8 @@ plot_lollipop(
   protein_length = NULL,
   stack_dots = TRUE,
   title = NULL,
-  interactive = FALSE
+  interactive = FALSE,
+  position = c("genomic", "protein")
 )
 ```
 
@@ -29,7 +30,8 @@ plot_lollipop(
   or
   [`coerce_variants()`](https://josh45-source.github.io/ggvariant/reference/coerce_variants.md),
   or any `data.frame` with columns `pos`, `consequence`, and optionally
-  `gene`, `sample`, `ref` and `alt`.
+  `gene`, `sample`, `ref` and `alt`. `position = "protein"` needs a
+  `protein_pos` column instead of `pos`.
 
 - gene:
 
@@ -40,9 +42,10 @@ plot_lollipop(
 
   A `data.frame` with columns `name`, `start`, `end` (amino acid
   positions) for domain annotation. `NULL` (default) omits domains. They
-  must be on the same scale as `pos`: domains that lie entirely away
-  from the variants, such as amino acid domains on genomic positions,
-  are left out with a warning.
+  must be on the same scale as the variants, so genomic positions need
+  `position = "protein"`. Domains that lie entirely away from the
+  variants, such as amino acid domains on genomic positions, are left
+  out with a warning.
 
 - color_by:
 
@@ -58,12 +61,9 @@ plot_lollipop(
 - protein_length:
 
   Integer. Total length of the protein in amino acids, used to scale the
-  x-axis. If `NULL` (default), the x-axis covers the range of the
-  variants and is labelled "Genomic position", since `pos` is assumed to
-  be a raw genomic coordinate. Supplying `protein_length` is taken as a
-  signal that `pos` has already been rescaled to protein coordinates (as
-  in the `@examples` below), and labels the x-axis "Amino acid position"
-  instead.
+  x-axis. If `NULL` (default), a protein is drawn up to the last variant
+  or domain. With `position = "genomic"`, supplying it means that `pos`
+  already holds amino acid positions, and the x-axis is labelled so.
 
 - stack_dots:
 
@@ -78,6 +78,16 @@ plot_lollipop(
 
   Logical. If `TRUE`, returns a `plotly` interactive plot (requires the
   `plotly` package).
+
+- position:
+
+  What to draw along the x-axis: `"genomic"` (default) uses the `pos`
+  column, `"protein"` the amino acid positions in `protein_pos`, which
+  [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
+  takes from the annotation. Variants with no protein position, such as
+  intronic ones, are then left out with a message. A warning is given if
+  the positions come from more than one `transcript`, because their
+  numbering can differ.
 
 ## Value
 
@@ -114,7 +124,7 @@ Other ggvariant plots:
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [7ms]
+#> ✔ Reading VCF: example.vcf [10ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 
@@ -130,7 +140,7 @@ plot_lollipop(variants, gene = "TP53")
 # With domain annotation: variants and domains in amino acid positions
 tp53 <- data.frame(
   gene        = "TP53",
-  pos         = c(175, 213, 248, 273),
+  protein_pos = c(175, 213, 248, 273),
   consequence = c("missense_variant", "stop_gained",
                   "missense_variant", "missense_variant")
 )
@@ -139,7 +149,8 @@ tp53_domains <- data.frame(
   start = c(1, 102, 323),
   end   = c(67, 292, 356)
 )
-plot_lollipop(tp53, domains = tp53_domains, protein_length = 393)
+plot_lollipop(tp53, position = "protein", domains = tp53_domains,
+              protein_length = 393)
 #> No gene specified; using most-mutated gene: "TP53"
 
 ```

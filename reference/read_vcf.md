@@ -48,8 +48,8 @@ read_vcf(
   Which annotation to use when an allele has several, for example one
   per transcript: `"first"` (default) takes the first one listed,
   `"most_severe"` the one whose consequence ranks highest in Ensembl's
-  order of severity. Both `gene` and `consequence` come from the chosen
-  annotation.
+  order of severity. `gene`, `consequence`, `protein_pos` and
+  `transcript` all come from the chosen annotation.
 
 ## Value
 
@@ -92,6 +92,16 @@ A `gvf` (genomic variant frame) — a `data.frame` with columns:
 
   Gene symbol if an ANN, CSQ or BCSQ INFO field is present
 
+- protein_pos:
+
+  Position of the first affected amino acid. Only present if the
+  annotations of the file contain protein positions
+
+- transcript:
+
+  Transcript (or other feature) that the annotation refers to. Only
+  present if the annotations of the file name one
+
 Additional columns are appended when `info_fields` is non-`NULL`.
 
 ## Details
@@ -111,6 +121,11 @@ lists `splice_region` before the coding consequence of the same variant,
 so `annotation = "most_severe"` is usually the better choice for its
 files. It can also record which consequence applies to each haplotype of
 a sample; this is not used.
+
+**Protein positions** are counted along the transcript of the chosen
+annotation, so they can only be compared between variants annotated on
+the same `transcript`. See `position` in
+[`plot_lollipop()`](https://josh45-source.github.io/ggvariant/reference/plot_lollipop.md).
 
 **Records without genotypes.** Some callers (e.g. Strelka somatic calls)
 write sample columns without a `GT` field. Those records do not say
@@ -155,7 +170,7 @@ Other ggvariant input:
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [8ms]
+#> ✔ Reading VCF: example.vcf [11ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 head(variants)
@@ -171,7 +186,7 @@ head(variants)
 # Use the most severe annotation of each variant
 variants <- read_vcf(vcf_file, annotation = "most_severe")
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [7ms]
+#> ✔ Reading VCF: example.vcf [11ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 ```
