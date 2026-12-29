@@ -237,6 +237,36 @@ To compare mutational processes between samples side by side:
 plot_variant_spectrum(variants, facet_by_sample = TRUE)
 ```
 
+### The 96-class spectrum
+
+Mutational signatures are defined on 96 classes: the six substitutions, each
+split by the base before and after the variant. A VCF file does not contain
+those neighbouring bases, so give `plot_variant_spectrum()` the reference genome
+your variants were called on. This needs a `BSgenome` package from Bioconductor:
+
+```{r spectrum-96-genome, eval = FALSE}
+# BiocManager::install("BSgenome.Hsapiens.UCSC.hg38")
+plot_variant_spectrum(variants, genome = "BSgenome.Hsapiens.UCSC.hg38")
+```
+
+If your data already has the neighbouring bases in a `context` column, no genome
+is needed. MAF files often have them, and `read_maf()` adds the column for you.
+Here are 300 simulated mutations, half of them C>T before a G, the pattern left
+by age-related deamination:
+
+```{r spectrum-96, fig.width = 9}
+set.seed(1)
+bases <- c("A", "C", "G", "T")
+pick  <- function(n, from = bases) sample(from, n, replace = TRUE)
+simulated <- data.frame(
+  ref     = "C",
+  alt     = c(rep("T", 150), pick(150, c("A", "G", "T"))),
+  context = c(paste0(pick(150), "CG"), paste0(pick(150), "C", pick(150)))
+)
+
+plot_variant_spectrum(simulated, context = TRUE)
+```
+
 ## Comparing samples
 
 ### Oncoprint

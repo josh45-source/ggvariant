@@ -28,6 +28,8 @@
 #'     \item{protein_pos}{Position of the first affected amino acid, if the file
 #'       has any}
 #'     \item{transcript}{`Transcript_ID`, if the file has any}
+#'     \item{context}{Bases around the variant from `CONTEXT` or `flanking_bps`,
+#'       if the file has any. Used by `plot_variant_spectrum(context = TRUE)`}
 #'   }
 #'   followed by any `extra_cols`.
 #'
@@ -125,6 +127,8 @@ read_maf <- function(path, samples = NULL, pass_only = TRUE,
   if (any(!is.na(protein_pos))) out$protein_pos <- protein_pos
   transcript <- .maf_col(maf, "Transcript_ID")
   if (any(!is.na(transcript))) out$transcript <- transcript
+  context <- .maf_col(maf, "CONTEXT") %||% .maf_col(maf, "flanking_bps")
+  if (any(!is.na(context))) out$context <- context
 
   if (length(extra_cols)) {
     extra <- lapply(maf[extra_cols], .numeric_if_possible)
@@ -182,8 +186,9 @@ read_maf <- function(path, samples = NULL, pass_only = TRUE,
 .match_maf_cols <- function(cols, available, used) {
   if (is.null(cols)) return(NULL)
   if (identical(cols, "all"))
-    return(available[!tolower(available) %in% tolower(c(used, "FILTER",
-                                                        "Transcript_ID"))])
+    return(available[!tolower(available) %in% tolower(
+      c(used, "FILTER", "Transcript_ID", "CONTEXT")
+    )])
   found <- match(tolower(cols), tolower(available))
   if (anyNA(found))
     cli::cli_abort(

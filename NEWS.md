@@ -18,6 +18,10 @@
   those amino acid positions (#17).
 * New `read_maf()` reads plain or gzipped MAF files, the format in which many
   cancer cohorts are shared (#18).
+* `plot_variant_spectrum()` can draw the 96-class spectrum used for mutational
+  signatures. The bases next to each variant come from a `context` column
+  (`context = TRUE`) or from a reference genome such as a `BSgenome`
+  (`genome = `) (#1).
 * `plot_oncoprint()` draws unaltered cells in light grey instead of leaving them
   blank (#15).
 
