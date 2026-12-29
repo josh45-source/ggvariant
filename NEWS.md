@@ -6,6 +6,10 @@
   INFO fields to add as columns, or `"all"` (#2, thanks to M-Colley, #4).
   Fields declared `Number=A` are split so that each row of a multi-allelic site
   holds the value for its own allele.
+* `plot_oncoprint()` and `plot_tmb()` gain a `cohort` argument that names every
+  sample in the cohort, so that samples with no variants are shown too (#15).
+* `plot_oncoprint()` draws unaltered cells in light grey instead of leaving them
+  blank (#15).
 
 ## Bug fixes
 

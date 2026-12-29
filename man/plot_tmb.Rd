@@ -10,7 +10,8 @@ plot_tmb(
   mb_size = NULL,
   sample_order = NULL,
   palette = NULL,
-  interactive = FALSE
+  interactive = FALSE,
+  cohort = NULL
 )
 }
 \arguments{
@@ -18,7 +19,7 @@ plot_tmb(
 or any \code{data.frame} with a \code{sample} column and one row per mutation.}
 
 \item{samples}{Character vector of sample names to include. \code{NULL}
-(default) uses every sample present in \code{variants}.}
+(default) uses every sample present in \code{variants} or \code{cohort}.}
 
 \item{mb_size}{Numeric. Size, in megabases, of the sequenced region used
 to normalise mutation counts into mutations/Mb. \code{NULL} (default) plots
@@ -32,6 +33,10 @@ column order. \code{NULL} (default) orders samples by descending TMB.}
 built-in default.}
 
 \item{interactive}{Logical. Returns a \code{plotly} object if \code{TRUE}.}
+
+\item{cohort}{Character vector naming every sample in the cohort, including
+those with no variants, which cannot be known from \code{variants} alone.
+\code{NULL} (default) shows only samples that have at least one variant.}
 }
 \value{
 A \code{ggplot} object (or a \code{plotly} object when \code{interactive = TRUE}).
@@ -56,6 +61,9 @@ plot_tmb(variants)
 
 # Normalised to mutations/Mb for a 38 Mb exome
 plot_tmb(variants, mb_size = 38)
+
+# Include a sample in which no variant was found
+plot_tmb(variants, cohort = c("TUMOR_S1", "TUMOR_S2", "TUMOR_S3"))
 
 # Aligned to a specific sample order, e.g. from plot_oncoprint()
 plot_tmb(variants, sample_order = c("TUMOR_S1", "TUMOR_S2"))

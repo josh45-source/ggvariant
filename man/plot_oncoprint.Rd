@@ -12,7 +12,8 @@ plot_oncoprint(
   samples = NULL,
   annotation = NULL,
   palette = NULL,
-  interactive = FALSE
+  interactive = FALSE,
+  cohort = NULL
 )
 
 plot_waterfall(
@@ -22,7 +23,8 @@ plot_waterfall(
   samples = NULL,
   annotation = NULL,
   palette = NULL,
-  interactive = FALSE
+  interactive = FALSE,
+  cohort = NULL
 )
 }
 \arguments{
@@ -37,7 +39,7 @@ Mutually exclusive with \code{genes}; if both are \code{NULL}, defaults to \code
 \code{variants} are shown as fully unaltered rows.}
 
 \item{samples}{Character vector of sample names to include as columns.
-\code{NULL} (default) uses every sample present in \code{variants}.}
+\code{NULL} (default) uses every sample present in \code{variants} or \code{cohort}.}
 
 \item{annotation}{Optional \code{data.frame} of sample-level metadata drawn as
 annotation tracks below the mutation matrix. Must contain a \code{sample}
@@ -57,6 +59,10 @@ other consequence term is shown under \code{"Other"}, and a missing one under
 \code{"Unknown"}, rather than being dropped.}
 
 \item{interactive}{Logical. Returns a \code{plotly} object if \code{TRUE}.}
+
+\item{cohort}{Character vector naming every sample in the cohort, including
+those with no variants, which cannot be known from \code{variants} alone.
+\code{NULL} (default) shows only samples that have at least one variant.}
 }
 \value{
 A \code{ggplot} object (or a \code{plotly} object when \code{interactive = TRUE}).
@@ -105,6 +111,10 @@ clinical <- data.frame(
   stage  = c("III", "IV")
 )
 plot_oncoprint(variants, top_n = 5, annotation = clinical)
+
+# Include a sample in which no variant was found
+plot_oncoprint(variants, top_n = 5,
+               cohort = c("TUMOR_S1", "TUMOR_S2", "TUMOR_S3"))
 
 }
 \references{
