@@ -4,7 +4,13 @@
 \alias{read_vcf}
 \title{Read a VCF file into a tidy variant data frame}
 \usage{
-read_vcf(path, samples = NULL, pass_only = TRUE, info_fields = NULL)
+read_vcf(
+  path,
+  samples = NULL,
+  pass_only = TRUE,
+  info_fields = NULL,
+  annotation = c("first", "most_severe")
+)
 }
 \arguments{
 \item{path}{Path to a \code{.vcf} or \code{.vcf.gz} file.}
@@ -17,10 +23,15 @@ equal to \code{"PASS"} or \code{"."} are retained.}
 
 \item{info_fields}{Character vector of INFO field IDs to expand into columns
 of the returned \code{gvf} object, or \code{"all"} to expand all INFO fields present
-in the file. \code{NULL} (default) adds no extra INFO columns (\code{ANN}/\code{CSQ}
-annotations are still parsed into \code{gene} and \code{consequence}). At
+in the file. \code{NULL} (default) adds no extra INFO columns (\code{ANN}, \code{CSQ} and
+\code{BCSQ} annotations are still parsed into \code{gene} and \code{consequence}). At
 multi-allelic sites, fields declared \code{Number=A} in the header (such as
 \code{AF}) are split so that each row holds the value for its own ALT allele.}
+
+\item{annotation}{Which annotation to use when an allele has several, for
+example one per transcript: \code{"first"} (default) takes the first one listed,
+\code{"most_severe"} the one whose consequence ranks highest in Ensembl's order
+of severity. Both \code{gene} and \code{consequence} come from the chosen annotation.}
 }
 \value{
 A \code{gvf} (genomic variant frame) — a \code{data.frame} with columns:
@@ -33,8 +44,9 @@ A \code{gvf} (genomic variant frame) — a \code{data.frame} with columns:
 \item{filter}{FILTER field}
 \item{sample}{Sample carrying the allele (NA if the VCF has no samples,
 or the record has no GT field to say which samples carry it)}
-\item{consequence}{Variant consequence if ANN/CSQ INFO field is present}
-\item{gene}{Gene symbol if ANN/CSQ INFO field is present}
+\item{consequence}{Variant consequence if an ANN, CSQ or BCSQ INFO field
+is present}
+\item{gene}{Gene symbol if an ANN, CSQ or BCSQ INFO field is present}
 }
 Additional columns are appended when \code{info_fields} is non-\code{NULL}.
 }
@@ -48,9 +60,18 @@ who already have variant data in a plain \code{data.frame} or \code{tibble}, see
 \strong{Multi-allelic sites} are split into one row per ALT allele. A sample is
 attached to a row only if its genotype contains that specific allele.
 
-\strong{Annotations.} The order of the \code{ANN}/\code{CSQ} subfields is read from the
-\verb{##INFO} header line, falling back to the SnpEff/VEP default order. Each row
-takes the first annotation listed for its own ALT allele.
+\strong{Annotations} are read from SnpEff (\code{ANN}), VEP (\code{CSQ}) or \verb{bcftools csq}
+(\code{BCSQ}), in that order if a record has more than one. The order of the
+subfields is read from the \verb{##INFO} header line, falling back to each tool's
+default. Each row takes an annotation of its own ALT allele; \code{annotation}
+decides which one if there are several.
+
+The short consequence names in \code{BCSQ} are converted to the terms that VEP and
+SnpEff use, such as \code{missense_variant}. \verb{bcftools csq} often lists
+\code{splice_region} before the coding consequence of the same variant, so
+\code{annotation = "most_severe"} is usually the better choice for its files. It
+can also record which consequence applies to each haplotype of a sample; this
+is not used.
 
 \strong{Records without genotypes.} Some callers (e.g. Strelka somatic calls)
 write sample columns without a \code{GT} field. Those records do not say which
@@ -63,6 +84,9 @@ Records with no alternate allele (\code{ALT} of \code{"."}) are dropped.
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants <- read_vcf(vcf_file)
 head(variants)
+
+# Use the most severe annotation of each variant
+variants <- read_vcf(vcf_file, annotation = "most_severe")
 
 }
 \references{
@@ -78,6 +102,10 @@ iso-3. \emph{Fly}, 6(2), 80-92. \doi{10.4161/fly.19695}
 McLaren W, Gil L, Hunt SE, et al. (2016). The Ensembl Variant Effect
 Predictor. \emph{Genome Biology}, 17(1), 122.
 \doi{10.1186/s13059-016-0974-4}
+
+Danecek P, McCarthy SA (2017). BCFtools/csq: haplotype-aware variant
+consequences. \emph{Bioinformatics}, 33(13), 2037-2039.
+\doi{10.1093/bioinformatics/btx100}
 }
 \seealso{
 \code{\link[=coerce_variants]{coerce_variants()}}, \code{\link[=plot_lollipop]{plot_lollipop()}}, \code{\link[=plot_consequence_summary]{plot_consequence_summary()}}
