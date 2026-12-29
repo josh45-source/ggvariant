@@ -40,7 +40,7 @@ are extracted automatically.
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants  <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [62ms]
+#> ✔ Reading VCF: example.vcf [38ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 
@@ -48,11 +48,11 @@ head(variants)
 #> <gvf: 6 variants, 1 sample, 3 chromosomes, 4 genes>
 #>   chrom      pos ref alt qual filter        consequence  gene   sample
 #> 1 chr17  7577120   C   T  250   PASS   missense_variant  TP53 TUMOR_S1
-#> 3 chr17  7578210   G   T   95   PASS        stop_gained  TP53 TUMOR_S1
-#> 4 chr17  7579472   A   G  310   PASS synonymous_variant  TP53 TUMOR_S1
-#> 6 chr13 32914437   G   A  175   PASS frameshift_variant BRCA2 TUMOR_S1
-#> 7 chr17 41244000  AT   A  310   PASS frameshift_variant BRCA1 TUMOR_S1
-#> 9  chr7 55242465   C   A   90   PASS synonymous_variant  EGFR TUMOR_S1
+#> 2 chr17  7578210   G   T   95   PASS        stop_gained  TP53 TUMOR_S1
+#> 3 chr17  7579472   A   G  310   PASS synonymous_variant  TP53 TUMOR_S1
+#> 4 chr13 32914437   G   A  175   PASS frameshift_variant BRCA2 TUMOR_S1
+#> 5 chr17 41244000  AT   A  310   PASS frameshift_variant BRCA1 TUMOR_S1
+#> 6  chr7 55242465   C   A   90   PASS synonymous_variant  EGFR TUMOR_S1
 ```
 
 The result is a plain data frame with one row per variant per sample,
@@ -318,13 +318,13 @@ to get a `plotly` interactive version.
 ``` r
 
 sessionInfo()
-#> R version 4.6.1 (2026-06-24)
+#> R version 4.6.2 (2026-10-29)
 #> Platform: x86_64-pc-linux-gnu
-#> Running under: Ubuntu 24.04.4 LTS
+#> Running under: Ubuntu 26.04.1 LTS
 #> 
 #> Matrix products: default
 #> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
 #> 
 #> locale:
 #>  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
@@ -339,18 +339,18 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] ggplot2_4.0.3   ggvariant_0.2.0
+#> [1] ggplot2_4.0.5   ggvariant_0.2.0
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] gtable_0.3.6       jsonlite_2.0.0     dplyr_1.2.1        compiler_4.6.1    
-#>  [5] tidyselect_1.2.1   jquerylib_0.1.4    systemfonts_1.3.2  scales_1.4.0      
-#>  [9] textshaping_1.0.5  yaml_2.3.12        fastmap_1.2.0      R6_2.6.1          
-#> [13] labeling_0.4.3     generics_0.1.4     knitr_1.51         htmlwidgets_1.6.4 
+#>  [1] gtable_0.3.6       jsonlite_2.1.0     dplyr_1.2.1        compiler_4.6.2    
+#>  [5] tidyselect_1.2.1   jquerylib_0.1.4    systemfonts_1.3.6  scales_1.4.0      
+#>  [9] textshaping_1.1.0  yaml_2.3.12        fastmap_1.2.0      R6_2.6.1          
+#> [13] labeling_0.4.3     generics_0.1.4     knitr_1.53         htmlwidgets_1.6.4 
 #> [17] tibble_3.3.1       desc_1.4.3         bslib_0.12.0       pillar_1.11.1     
-#> [21] RColorBrewer_1.1-3 rlang_1.3.0        cachem_1.1.0       xfun_0.60         
-#> [25] fs_2.1.0           sass_0.4.10        S7_0.2.2           otel_0.2.0        
+#> [21] RColorBrewer_1.1-3 rlang_1.3.0        cachem_1.1.0       xfun_0.64         
+#> [25] fs_2.1.0           sass_0.5.0         S7_1.0.1           otel_0.3.0        
 #> [29] cli_3.6.6          pkgdown_2.2.1      withr_3.0.3        magrittr_2.0.5    
-#> [33] digest_0.6.39      grid_4.6.1         lifecycle_1.0.5    vctrs_0.7.3       
-#> [37] evaluate_1.0.5     glue_1.8.1         farver_2.1.2       ragg_1.5.2        
-#> [41] rmarkdown_2.31     tools_4.6.1        pkgconfig_2.0.3    htmltools_0.5.9
+#> [33] digest_0.6.39      grid_4.6.2         lifecycle_1.0.5    vctrs_0.7.4       
+#> [37] evaluate_1.0.5     glue_1.8.1         farver_2.1.2       ragg_1.6.0        
+#> [41] rmarkdown_2.33     tools_4.6.2        pkgconfig_2.0.3    htmltools_0.5.9
 ```
