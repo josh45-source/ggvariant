@@ -22,15 +22,15 @@ Indels and alleles other than A, C, G and T are excluded.}
 \item{sample}{Character. Sample name(s) to filter on. \code{NULL} uses all variants
 pooled (or facets by sample if \code{facet_by_sample = TRUE}).}
 
-\item{context}{Logical. 96-trinucleotide context bars are not yet
-implemented; passing \code{TRUE} aborts with an error. Default \code{FALSE}, which
-produces the 6-class SBS spectrum. See
-\url{https://github.com/josh45-source/ggvariant/issues/1}.}
+\item{context}{Logical. If \code{TRUE}, each substitution class is split by the
+bases on either side of the variant, giving the 96 classes used for
+mutational signatures. Default \code{FALSE}, which gives the 6 classes.}
 
-\item{genome}{Not yet implemented; passing a non-\code{NULL} value aborts with
-an error. Reserved for future \code{BSgenome}-based trinucleotide context
-extraction. See
-\url{https://github.com/josh45-source/ggvariant/issues/1}.}
+\item{genome}{Reference genome to take the neighbouring bases from. One of:
+a \code{BSgenome} object, the name of an installed one (such as
+\code{"BSgenome.Hsapiens.UCSC.hg38"}), or a named set of sequences, for example
+a FASTA file read with \code{Biostrings::readDNAStringSet()}. Setting it implies
+\code{context = TRUE}. \code{NULL} (default) uses the \code{context} column of \code{variants}.}
 
 \item{facet_by_sample}{Logical. If \code{TRUE}, facets the plot by sample.
 Default \code{FALSE}.}
@@ -45,12 +45,27 @@ If \code{FALSE}, shows raw counts.}
 (requires the \code{plotly} package).}
 }
 \value{
-A \code{ggplot} object.
+A \code{ggplot} object (or a \code{plotly} object when \code{interactive = TRUE}).
 }
 \description{
 Plots the single-base substitution (SBS) spectrum — the relative frequency
 of each of the 6 substitution classes (C>A, C>G, C>T, T>A, T>C, T>G) —
 optionally broken down by trinucleotide context.
+}
+\details{
+\strong{The \code{context} column} holds an odd number of bases with the variant in the
+middle, such as \code{"ACG"} for a C with an A before and a G after it. Either
+strand is accepted. \code{\link[=read_maf]{read_maf()}} fills it in when the file has a \code{CONTEXT} or
+\code{flanking_bps} column.
+
+\strong{Reference check.} The middle base must match the reference allele. Variants
+where it does not are excluded with a warning, and if that is more than half
+of them, which usually means a different genome build, the plot stops with an
+error. Chromosome names may differ in the \code{chr} prefix.
+
+The plot shows counts or proportions as they are. It does not correct for how
+often each trinucleotide occurs in the genome or exome, and does not fit
+mutational signatures; see the MutationalPatterns package for that.
 }
 \examples{
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
@@ -61,6 +76,19 @@ plot_variant_spectrum(variants)
 
 # Faceted by sample
 plot_variant_spectrum(variants, facet_by_sample = TRUE)
+
+# 96 classes, from a column with the neighbouring bases
+snvs <- data.frame(
+  ref     = c("C", "C", "G", "T"),
+  alt     = c("T", "T", "A", "G"),
+  context = c("ACG", "TCG", "CGT", "CTT")
+)
+plot_variant_spectrum(snvs, context = TRUE)
+
+\dontrun{
+# 96 classes, from a reference genome package
+plot_variant_spectrum(variants, genome = "BSgenome.Hsapiens.UCSC.hg19")
+}
 
 }
 \references{

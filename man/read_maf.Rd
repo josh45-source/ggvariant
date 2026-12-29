@@ -35,6 +35,8 @@ variant per sample and columns:
 \item{protein_pos}{Position of the first affected amino acid, if the file
 has any}
 \item{transcript}{\code{Transcript_ID}, if the file has any}
+\item{context}{Bases around the variant from \code{CONTEXT} or \code{flanking_bps},
+if the file has any. Used by \code{plot_variant_spectrum(context = TRUE)}}
 }
 followed by any \code{extra_cols}.
 }
