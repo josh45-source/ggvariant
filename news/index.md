@@ -35,6 +35,12 @@
   reads plain or gzipped MAF files, the format in which many cancer
   cohorts are shared
   ([\#18](https://github.com/josh45-source/ggvariant/issues/18)).
+- [`plot_variant_spectrum()`](https://josh45-source.github.io/ggvariant/reference/plot_variant_spectrum.md)
+  can draw the 96-class spectrum used for mutational signatures. The
+  bases next to each variant come from a `context` column
+  (`context = TRUE`) or from a reference genome such as a `BSgenome`
+  (`genome =`)
+  ([\#1](https://github.com/josh45-source/ggvariant/issues/1)).
 - [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md)
   draws unaltered cells in light grey instead of leaving them blank
   ([\#15](https://github.com/josh45-source/ggvariant/issues/15)).

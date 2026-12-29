@@ -293,6 +293,43 @@ plot_variant_spectrum(variants, facet_by_sample = TRUE)
 
 ![](ggvariant_files/figure-html/spectrum-facet-1.png)
 
+### The 96-class spectrum
+
+Mutational signatures are defined on 96 classes: the six substitutions,
+each split by the base before and after the variant. A VCF file does not
+contain those neighbouring bases, so give
+[`plot_variant_spectrum()`](https://josh45-source.github.io/ggvariant/reference/plot_variant_spectrum.md)
+the reference genome your variants were called on. This needs a
+`BSgenome` package from Bioconductor:
+
+``` r
+
+# BiocManager::install("BSgenome.Hsapiens.UCSC.hg38")
+plot_variant_spectrum(variants, genome = "BSgenome.Hsapiens.UCSC.hg38")
+```
+
+If your data already has the neighbouring bases in a `context` column,
+no genome is needed. MAF files often have them, and
+[`read_maf()`](https://josh45-source.github.io/ggvariant/reference/read_maf.md)
+adds the column for you. Here are 300 simulated mutations, half of them
+C\>T before a G, the pattern left by age-related deamination:
+
+``` r
+
+set.seed(1)
+bases <- c("A", "C", "G", "T")
+pick  <- function(n, from = bases) sample(from, n, replace = TRUE)
+simulated <- data.frame(
+  ref     = "C",
+  alt     = c(rep("T", 150), pick(150, c("A", "G", "T"))),
+  context = c(paste0(pick(150), "CG"), paste0(pick(150), "C", pick(150)))
+)
+
+plot_variant_spectrum(simulated, context = TRUE)
+```
+
+![](ggvariant_files/figure-html/spectrum-96-1.png)
+
 ## Comparing samples
 
 ### Oncoprint

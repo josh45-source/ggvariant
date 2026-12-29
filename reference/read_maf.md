@@ -78,6 +78,11 @@ per sample and columns:
 
   `Transcript_ID`, if the file has any
 
+- context:
+
+  Bases around the variant from `CONTEXT` or `flanking_bps`, if the file
+  has any. Used by `plot_variant_spectrum(context = TRUE)`
+
 followed by any `extra_cols`.
 
 ## Details

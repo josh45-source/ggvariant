@@ -318,6 +318,36 @@ contains.</p>
 <span><span class="co">#&gt; Excluded 3 non-SNV records from spectrum plot.</span></span></code></pre></div>
 <p><img src="ggvariant_files/figure-html/spectrum-facet-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
+<div class="section level3">
+<h3 id="the-96-class-spectrum">The 96-class spectrum<a class="anchor" aria-label="anchor" href="#the-96-class-spectrum"></a>
+</h3>
+<p>Mutational signatures are defined on 96 classes: the six
+substitutions, each split by the base before and after the variant. A
+VCF file does not contain those neighbouring bases, so give
+<code><a href="../reference/plot_variant_spectrum.html">plot_variant_spectrum()</a></code> the reference genome your variants
+were called on. This needs a <code>BSgenome</code> package from
+Bioconductor:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># BiocManager::install("BSgenome.Hsapiens.UCSC.hg38")</span></span>
+<span><span class="fu"><a href="../reference/plot_variant_spectrum.html">plot_variant_spectrum</a></span><span class="op">(</span><span class="va">variants</span>, genome <span class="op">=</span> <span class="st">"BSgenome.Hsapiens.UCSC.hg38"</span><span class="op">)</span></span></code></pre></div>
+<p>If your data already has the neighbouring bases in a
+<code>context</code> column, no genome is needed. MAF files often have
+them, and <code><a href="../reference/read_maf.html">read_maf()</a></code> adds the column for you. Here are 300
+simulated mutations, half of them C&gt;T before a G, the pattern left by
+age-related deamination:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">bases</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"C"</span>, <span class="st">"G"</span>, <span class="st">"T"</span><span class="op">)</span></span>
+<span><span class="va">pick</span>  <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span>, <span class="va">from</span> <span class="op">=</span> <span class="va">bases</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">from</span>, <span class="va">n</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">simulated</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  ref     <span class="op">=</span> <span class="st">"C"</span>,</span>
+<span>  alt     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"T"</span>, <span class="fl">150</span><span class="op">)</span>, <span class="fu">pick</span><span class="op">(</span><span class="fl">150</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"G"</span>, <span class="st">"T"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  context <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu">pick</span><span class="op">(</span><span class="fl">150</span><span class="op">)</span>, <span class="st">"CG"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu">pick</span><span class="op">(</span><span class="fl">150</span><span class="op">)</span>, <span class="st">"C"</span>, <span class="fu">pick</span><span class="op">(</span><span class="fl">150</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/plot_variant_spectrum.html">plot_variant_spectrum</a></span><span class="op">(</span><span class="va">simulated</span>, context <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ggvariant_files/figure-html/spectrum-96-1.png" class="r-plt" alt="" width="100%"></p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="comparing-samples">Comparing samples<a class="anchor" aria-label="anchor" href="#comparing-samples"></a>
@@ -330,7 +360,7 @@ samples, with the most frequently altered genes at the top.
 <code><a href="../reference/plot_oncoprint.html">plot_waterfall()</a></code> is the same function under its other
 common name. A gene with more than one variant in a sample is shown as
 <code>Multi_Hit</code>:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_oncoprint.html">plot_oncoprint</a></span><span class="op">(</span><span class="va">variants</span>, top_n <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ggvariant_files/figure-html/oncoprint-1.png" class="r-plt" alt="" width="100%"></p>
 <p>To add clinical data under the matrix, pass a data frame with a
@@ -342,13 +372,13 @@ common name. A gene with more than one variant in a sample is shown as
 <p><code><a href="../reference/plot_tmb.html">plot_tmb()</a></code> counts the variants in each sample. Give the
 size of the sequenced region as <code>mb_size</code> to show mutations
 per megabase:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_tmb.html">plot_tmb</a></span><span class="op">(</span><span class="va">variants</span>, mb_size <span class="op">=</span> <span class="fl">38</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ggvariant_files/figure-html/tmb-1.png" class="r-plt" alt="" width="100%"></p>
 <p>Both plots only know about samples that have at least one variant. If
 your cohort includes samples without any, name all of its samples in
 <code>cohort</code> so that they are shown as well:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_tmb.html">plot_tmb</a></span><span class="op">(</span><span class="va">variants</span>, mb_size <span class="op">=</span> <span class="fl">38</span>,</span>
 <span>         cohort <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TUMOR_S1"</span>, <span class="st">"TUMOR_S2"</span>, <span class="st">"TUMOR_S3"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ggvariant_files/figure-html/tmb-cohort-1.png" class="r-plt" alt="" width="100%"></p>
@@ -361,7 +391,7 @@ your cohort includes samples without any, name all of its samples in
 wraps the output in a <code>plotly</code> interactive plot. This is
 ideal for sharing with collaborators who don’t use R — simply save as an
 HTML file and send it.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Requires the plotly package</span></span>
 <span><span class="co"># install.packages("plotly")</span></span>
 <span></span>
@@ -374,7 +404,7 @@ HTML file and send it.</p>
 <div class="section level3">
 <h3 id="access-the-built-in-palettes">Access the built-in palettes<a class="anchor" aria-label="anchor" href="#access-the-built-in-palettes"></a>
 </h3>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># See the consequence colour palette</span></span>
 <span><span class="fu"><a href="../reference/gv_palette.html">gv_palette</a></span><span class="op">(</span><span class="st">"consequence"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        missense_variant                missense       Missense_Mutation </span></span>
@@ -410,7 +440,7 @@ HTML file and send it.</p>
 </h3>
 <p><code><a href="../reference/theme_ggvariant.html">theme_ggvariant()</a></code> is exported so you can apply the same
 clean look to any ggplot2 figure in your analysis:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">my_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_ggvariant.html">theme_ggvariant</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -503,7 +533,7 @@ freely with standard <code>ggplot2</code> syntax, and use
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>

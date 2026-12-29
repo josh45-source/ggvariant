@@ -130,12 +130,11 @@ mutational signatures against the full 96-class trinucleotide context
 reference catalogues, and depends on a <code>BSgenome</code>
 reference-genome package to extract that context.
 <code><a href="../reference/plot_variant_spectrum.html">plot_variant_spectrum()</a></code> does one narrower thing: it plots
-the unweighted 6-class single-base-substitution spectrum with no genome
-dependency. 96-class context support is planned but not yet implemented
-(<code>context</code>/<code>genome</code> currently abort rather than
-doing anything); until then, <code><a href="../reference/plot_variant_spectrum.html">plot_variant_spectrum()</a></code> is not
-a substitute for MutationalPatterns’ signature-analysis capability, only
-for the simpler 6-class summary.</p>
+the 6-class or 96-class single-base-substitution spectrum. The 6-class
+one needs no genome, and the 96-class one takes the context from a
+column of your data or from a reference genome. It does not fit
+signatures or correct for trinucleotide frequencies, so it is not a
+substitute for MutationalPatterns there.</p>
 </div>
 <div class="section level2">
 <h2 id="where-ggvariant-sits">Where ggvariant sits<a class="anchor" aria-label="anchor" href="#where-ggvariant-sits"></a>

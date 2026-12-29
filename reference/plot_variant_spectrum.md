@@ -33,16 +33,19 @@ plot_variant_spectrum(
 
 - context:
 
-  Logical. 96-trinucleotide context bars are not yet implemented;
-  passing `TRUE` aborts with an error. Default `FALSE`, which produces
-  the 6-class SBS spectrum. See
-  <https://github.com/josh45-source/ggvariant/issues/1>.
+  Logical. If `TRUE`, each substitution class is split by the bases on
+  either side of the variant, giving the 96 classes used for mutational
+  signatures. Default `FALSE`, which gives the 6 classes.
 
 - genome:
 
-  Not yet implemented; passing a non-`NULL` value aborts with an error.
-  Reserved for future `BSgenome`-based trinucleotide context extraction.
-  See <https://github.com/josh45-source/ggvariant/issues/1>.
+  Reference genome to take the neighbouring bases from. One of: a
+  `BSgenome` object, the name of an installed genome package (such as
+  `"BSgenome.Hsapiens.UCSC.hg38"`), or a named set of sequences, for
+  example a FASTA file read with
+  [`Biostrings::readDNAStringSet()`](https://rdrr.io/pkg/Biostrings/man/XStringSet-io.html).
+  Setting it implies `context = TRUE`. `NULL` (default) uses the
+  `context` column of `variants`.
 
 - facet_by_sample:
 
@@ -65,7 +68,26 @@ plot_variant_spectrum(
 
 ## Value
 
-A `ggplot` object.
+A `ggplot` object (or a `plotly` object when `interactive = TRUE`).
+
+## Details
+
+**The `context` column** holds an odd number of bases with the variant
+in the middle, such as `"ACG"` for a C with an A before and a G after
+it. Either strand is accepted.
+[`read_maf()`](https://josh45-source.github.io/ggvariant/reference/read_maf.md)
+fills it in when the file has a `CONTEXT` or `flanking_bps` column.
+
+**Reference check.** The middle base must match the reference allele.
+Variants where it does not are excluded with a warning, and if that is
+more than half of them, which usually means a different genome build,
+the plot stops with an error. Chromosome names may differ in the `chr`
+prefix.
+
+The plot shows counts or proportions as they are. It does not correct
+for how often each trinucleotide occurs in the genome or exome, and does
+not fit mutational signatures; see the MutationalPatterns package for
+that.
 
 ## References
 
@@ -110,4 +132,18 @@ plot_variant_spectrum(variants)
 plot_variant_spectrum(variants, facet_by_sample = TRUE)
 #> Excluded 3 non-SNV records from spectrum plot.
 
+
+# 96 classes, from a column with the neighbouring bases
+snvs <- data.frame(
+  ref     = c("C", "C", "G", "T"),
+  alt     = c("T", "T", "A", "G"),
+  context = c("ACG", "TCG", "CGT", "CTT")
+)
+plot_variant_spectrum(snvs, context = TRUE)
+
+
+if (FALSE) { # \dontrun{
+# 96 classes, from a reference genome package
+plot_variant_spectrum(variants, genome = "BSgenome.Hsapiens.UCSC.hg19")
+} # }
 ```

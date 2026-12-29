@@ -79,17 +79,17 @@ pooled (or facets by sample if <code>facet_by_sample = TRUE</code>).</p></dd>
 
 
 <dt id="arg-context">context<a class="anchor" aria-label="anchor" href="#arg-context"></a></dt>
-<dd><p>Logical. 96-trinucleotide context bars are not yet
-implemented; passing <code>TRUE</code> aborts with an error. Default <code>FALSE</code>, which
-produces the 6-class SBS spectrum. See
-<a href="https://github.com/josh45-source/ggvariant/issues/1" class="external-link">https://github.com/josh45-source/ggvariant/issues/1</a>.</p></dd>
+<dd><p>Logical. If <code>TRUE</code>, each substitution class is split by the
+bases on either side of the variant, giving the 96 classes used for
+mutational signatures. Default <code>FALSE</code>, which gives the 6 classes.</p></dd>
 
 
 <dt id="arg-genome">genome<a class="anchor" aria-label="anchor" href="#arg-genome"></a></dt>
-<dd><p>Not yet implemented; passing a non-<code>NULL</code> value aborts with
-an error. Reserved for future <code>BSgenome</code>-based trinucleotide context
-extraction. See
-<a href="https://github.com/josh45-source/ggvariant/issues/1" class="external-link">https://github.com/josh45-source/ggvariant/issues/1</a>.</p></dd>
+<dd><p>Reference genome to take the neighbouring bases from. One of:
+a <code>BSgenome</code> object, the name of an installed genome package (such as
+<code>"BSgenome.Hsapiens.UCSC.hg38"</code>), or a named set of sequences, for example
+a FASTA file read with <code><a href="https://rdrr.io/pkg/Biostrings/man/XStringSet-io.html" class="external-link">Biostrings::readDNAStringSet()</a></code>. Setting it implies
+<code>context = TRUE</code>. <code>NULL</code> (default) uses the <code>context</code> column of <code>variants</code>.</p></dd>
 
 
 <dt id="arg-facet-by-sample">facet_by_sample<a class="anchor" aria-label="anchor" href="#arg-facet-by-sample"></a></dt>
@@ -114,7 +114,21 @@ If <code>FALSE</code>, shows raw counts.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>ggplot</code> object.</p>
+    <p>A <code>ggplot</code> object (or a <code>plotly</code> object when <code>interactive = TRUE</code>).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p><strong>The <code>context</code> column</strong> holds an odd number of bases with the variant in the
+middle, such as <code>"ACG"</code> for a C with an A before and a G after it. Either
+strand is accepted. <code><a href="read_maf.html">read_maf()</a></code> fills it in when the file has a <code>CONTEXT</code> or
+<code>flanking_bps</code> column.</p>
+<p><strong>Reference check.</strong> The middle base must match the reference allele. Variants
+where it does not are excluded with a warning, and if that is more than half
+of them, which usually means a different genome build, the plot stops with an
+error. Chromosome names may differ in the <code>chr</code> prefix.</p>
+<p>The plot shows counts or proportions as they are. It does not correct for how
+often each trinucleotide occurs in the genome or exome, and does not fit
+mutational signatures; see the MutationalPatterns package for that.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -154,6 +168,20 @@ processes. <em>Genome Medicine</em>, 10(1), 33.
 <span class="r-in"><span><span class="fu">plot_variant_spectrum</span><span class="op">(</span><span class="va">variants</span>, facet_by_sample <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Excluded 3 non-SNV records from spectrum plot.</span>
 <span class="r-plt img"><img src="plot_variant_spectrum-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># 96 classes, from a column with the neighbouring bases</span></span></span>
+<span class="r-in"><span><span class="va">snvs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  ref     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C"</span>, <span class="st">"C"</span>, <span class="st">"G"</span>, <span class="st">"T"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  alt     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"T"</span>, <span class="st">"T"</span>, <span class="st">"A"</span>, <span class="st">"G"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  context <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ACG"</span>, <span class="st">"TCG"</span>, <span class="st">"CGT"</span>, <span class="st">"CTT"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">plot_variant_spectrum</span><span class="op">(</span><span class="va">snvs</span>, context <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_variant_spectrum-3.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="co"># 96 classes, from a reference genome package</span></span></span>
+<span class="r-in"><span><span class="fu">plot_variant_spectrum</span><span class="op">(</span><span class="va">variants</span>, genome <span class="op">=</span> <span class="st">"BSgenome.Hsapiens.UCSC.hg19"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -131,8 +131,6 @@ Planned work is tracked in the
 [milestones](https://github.com/josh45-source/ggvariant/milestones).
 Ideas on the list:
 
-96-class trinucleotide context spectrum, with `BSgenome` support
-
 `plot_rainfall()` — kataegis / mutation density along the genome
 
 `plot_copy_number()` — CNV segment visualisation
