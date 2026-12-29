@@ -8,7 +8,7 @@ library(ggplot2)
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [16ms]
+#> ✔ Reading VCF: example.vcf [21ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 ```
@@ -61,7 +61,7 @@ plot_variant_spectrum(variants) +
     axis.text.x = element_text(angle = 45, hjust = 1),
     plot.title  = element_text(colour = "grey20")
   )
-#> Excluded 2 non-SNV records from spectrum plot.
+#> Excluded 3 non-SNV records from spectrum plot.
 ```
 
 ![](customising-with-ggplot2_files/figure-html/theme-tweak-1.png)

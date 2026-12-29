@@ -137,7 +137,7 @@ head(variants)
 #> 1 chr17  7577120   C   T  250   PASS   missense_variant  TP53 TUMOR_S1
 #> 2 chr17  7578210   G   T   95   PASS        stop_gained  TP53 TUMOR_S1
 #> 3 chr17  7579472   A   G  310   PASS synonymous_variant  TP53 TUMOR_S1
-#> 4 chr13 32914437   G   A  175   PASS frameshift_variant BRCA2 TUMOR_S1
+#> 4 chr13 32914437  GT   G  175   PASS frameshift_variant BRCA2 TUMOR_S1
 #> 5 chr17 41244000  AT   A  310   PASS frameshift_variant BRCA1 TUMOR_S1
 #> 6  chr7 55242465   C   A   90   PASS synonymous_variant  EGFR TUMOR_S1
 ```

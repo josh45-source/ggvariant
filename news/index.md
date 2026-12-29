@@ -90,6 +90,17 @@ re-run your analysis.
   work with just their documented columns
   ([\#12](https://github.com/josh45-source/ggvariant/issues/12)).
 
+### Documentation
+
+- The introductory vignette covers
+  [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md)
+  and
+  [`plot_tmb()`](https://josh45-source.github.io/ggvariant/reference/plot_tmb.md),
+  and draws protein domains against real amino acid positions instead of
+  rescaled genomic ones.
+- The BRCA2 frameshift in the example VCF is now a one-base deletion. It
+  was a substitution, which cannot cause a frameshift.
+
 ## ggvariant 0.2.0
 
 CRAN release: 2026-08-21
@@ -107,7 +118,7 @@ CRAN release: 2026-08-21
   the characteristic staircase pattern. Multi-hit cells (a gene mutated
   more than once in one sample) render as a distinct `"Multi_Hit"`
   category. Supports an optional clinical annotation track from a
-  sample-metadata data frame. Suggested by Nour-al-dain Marzouka (#N).
+  sample-metadata data frame. Suggested by Nour-al-dain Marzouka.
 - Added
   [`plot_tmb()`](https://josh45-source.github.io/ggvariant/reference/plot_tmb.md):
   a per-sample tumour mutational burden bar chart, raw counts or

@@ -4,10 +4,11 @@
 
 This vignette walks through a complete `ggvariant` workflow: loading
 variant data from a VCF file or a data frame, plotting variant positions
-along a gene, summarising consequences across samples and genes, and
-visualising the mutational spectrum. By the end you will have produced
-each of the package’s core plot types against the bundled example data
-and know how to point them at your own.
+along a gene, summarising consequences across samples and genes,
+visualising the mutational spectrum, and comparing samples across a
+cohort. By the end you will have produced each of the package’s core
+plot types against the bundled example data and know how to point them
+at your own.
 
 ## Installation
 
@@ -17,7 +18,7 @@ and know how to point them at your own.
 install.packages("ggvariant")
 
 # Or install the development version from GitHub
-# remotes::install_github("yourname/ggvariant")
+# remotes::install_github("josh45-source/ggvariant")
 ```
 
 ``` r
@@ -33,14 +34,15 @@ library(ggvariant)
 parses standard VCF v4.x files — including gzipped files and
 multi-sample VCFs — and returns a tidy data frame called a `gvf` object.
 Functional annotations from SnpEff (`ANN`) or VEP (`CSQ`) INFO fields
-are extracted automatically.
+are extracted automatically. The bundled file is a small made-up example
+with two tumour samples.
 
 ``` r
 
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants  <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [19ms]
+#> ✔ Reading VCF: example.vcf [29ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 
@@ -50,7 +52,7 @@ head(variants)
 #> 1 chr17  7577120   C   T  250   PASS   missense_variant  TP53 TUMOR_S1
 #> 2 chr17  7578210   G   T   95   PASS        stop_gained  TP53 TUMOR_S1
 #> 3 chr17  7579472   A   G  310   PASS synonymous_variant  TP53 TUMOR_S1
-#> 4 chr13 32914437   G   A  175   PASS frameshift_variant BRCA2 TUMOR_S1
+#> 4 chr13 32914437  GT   G  175   PASS frameshift_variant BRCA2 TUMOR_S1
 #> 5 chr17 41244000  AT   A  310   PASS frameshift_variant BRCA1 TUMOR_S1
 #> 6  chr7 55242465   C   A   90   PASS synonymous_variant  EGFR TUMOR_S1
 ```
@@ -103,9 +105,23 @@ plot_lollipop(variants, gene = "TP53")
 
 Overlaying known protein domains helps interpret *where* variants fall
 functionally. Provide a data frame with `name`, `start`, and `end`
-columns (in amino acid coordinates):
+columns in amino acid coordinates.
+
+The variants must then be in amino acid coordinates too. A VCF holds
+genomic positions, and these cannot simply be rescaled to a protein,
+because genes contain introns and may lie on the reverse strand. Take
+the residue number from your annotation instead, such as VEP’s
+`Protein_position` or the number in an HGVS term like `p.Arg273His`.
+Here are four well-known TP53 mutations:
 
 ``` r
+
+tp53 <- data.frame(
+  gene        = "TP53",
+  pos         = c(175, 213, 248, 273),  # R175H, R213*, R248Q, R273H
+  consequence = c("missense_variant", "stop_gained",
+                  "missense_variant", "missense_variant")
+)
 
 tp53_domains <- data.frame(
   name  = c("Transactivation", "DNA-binding", "Tetramerization"),
@@ -113,19 +129,14 @@ tp53_domains <- data.frame(
   end   = c(67,  292, 356)
 )
 
-# Scale genomic positions to protein coordinates
-tp53 <- variants[variants$gene == "TP53", ]
-tp53$pos <- round(
-  (tp53$pos - min(tp53$pos)) /
-  (max(tp53$pos) - min(tp53$pos)) * 393
-) + 1
-
-plot_lollipop(tp53, gene = "TP53",
-              domains        = tp53_domains,
-              protein_length = 393)
+plot_lollipop(tp53, domains = tp53_domains, protein_length = 393)
+#> No gene specified; using most-mutated gene: "TP53"
 ```
 
 ![](ggvariant_files/figure-html/lollipop-domains-1.png)
+
+Setting `protein_length` draws the whole protein and labels the axis
+“Amino acid position”.
 
 ### Colouring by sample
 
@@ -197,8 +208,7 @@ plot_consequence_summary(variants, group_by = "gene", top_n = 7)
 
 ![](ggvariant_files/figure-html/consequence-gene-1.png)
 
-TP53 stands out immediately as the most mutated gene, a pattern typical
-of many cancer cohorts.
+TP53 has the most variants in this example.
 
 ## Mutational spectrum
 
@@ -210,7 +220,7 @@ T\>C, matching COSMIC convention).
 ``` r
 
 plot_variant_spectrum(variants)
-#> Excluded 2 non-SNV records from spectrum plot.
+#> Excluded 3 non-SNV records from spectrum plot.
 ```
 
 ![](ggvariant_files/figure-html/spectrum-1.png)
@@ -227,10 +237,46 @@ To compare mutational processes between samples side by side:
 ``` r
 
 plot_variant_spectrum(variants, facet_by_sample = TRUE)
-#> Excluded 2 non-SNV records from spectrum plot.
+#> Excluded 3 non-SNV records from spectrum plot.
 ```
 
 ![](ggvariant_files/figure-html/spectrum-facet-1.png)
+
+## Comparing samples
+
+### Oncoprint
+
+[`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md)
+shows which genes are altered in which samples, with the most frequently
+altered genes at the top.
+[`plot_waterfall()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md)
+is the same function under its other common name. A gene with more than
+one variant in a sample is shown as `Multi_Hit`:
+
+``` r
+
+plot_oncoprint(variants, top_n = 6)
+```
+
+![](ggvariant_files/figure-html/oncoprint-1.png)
+
+To add clinical data under the matrix, pass a data frame with a `sample`
+column as `annotation`.
+
+### Mutational burden
+
+[`plot_tmb()`](https://josh45-source.github.io/ggvariant/reference/plot_tmb.md)
+counts the variants in each sample. Give the size of the sequenced
+region as `mb_size` to show mutations per megabase:
+
+``` r
+
+plot_tmb(variants, mb_size = 38)
+```
+
+![](ggvariant_files/figure-html/tmb-1.png)
+
+Both plots only show samples that have at least one variant.
 
 ## Interactive plots
 
@@ -306,7 +352,9 @@ ggplot(my_data, aes(x, y)) +
 | [`plot_lollipop()`](https://josh45-source.github.io/ggvariant/reference/plot_lollipop.md) | `gvf` + gene name | Lollipop `ggplot` |
 | [`plot_consequence_summary()`](https://josh45-source.github.io/ggvariant/reference/plot_consequence_summary.md) | `gvf` | Stacked bar `ggplot` |
 | [`plot_variant_spectrum()`](https://josh45-source.github.io/ggvariant/reference/plot_variant_spectrum.md) | `gvf` | SBS spectrum `ggplot` |
-| [`gv_palette()`](https://josh45-source.github.io/ggvariant/reference/gv_palette.md) | palette type | Named colour vector |
+| [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md) / [`plot_waterfall()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md) | `gvf` | Gene-by-sample `ggplot` |
+| [`plot_tmb()`](https://josh45-source.github.io/ggvariant/reference/plot_tmb.md) | `gvf` | Per-sample burden `ggplot` |
+| [`gv_palette()`](https://josh45-source.github.io/ggvariant/reference/gv_palette.md) | palette type | Colour vector |
 | [`theme_ggvariant()`](https://josh45-source.github.io/ggvariant/reference/theme_ggvariant.md) | — | `ggplot2` theme |
 
 All plot functions return a `ggplot` object — extend them freely with
@@ -339,7 +387,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] ggplot2_4.0.5   ggvariant_0.2.0
+#> [1] ggplot2_4.0.5        ggvariant_0.2.0.9000
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6       jsonlite_2.1.0     dplyr_1.2.1        compiler_4.6.2    

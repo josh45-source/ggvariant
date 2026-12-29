@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ggvariant</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,7 +100,7 @@
 </h2>
 <ul>
 <li>
-<strong>Reading and coercing variants</strong> — <code><a href="reference/read_vcf.html">read_vcf()</a></code> parses VCF v4.x files, including gzipped and multi-sample files, and extracts SnpEff (<code>ANN</code>) or VEP (<code>CSQ</code>) annotations automatically. <code><a href="reference/coerce_variants.html">coerce_variants()</a></code> remaps an existing data frame’s columns onto the same format.</li>
+<strong>Reading and coercing variants</strong> — <code><a href="reference/read_vcf.html">read_vcf()</a></code> parses VCF v4.x files, including gzipped and multi-sample files, and extracts SnpEff (<code>ANN</code>) or VEP (<code>CSQ</code>) annotations automatically. Other INFO fields can be added as columns with <code>info_fields</code>. <code><a href="reference/coerce_variants.html">coerce_variants()</a></code> remaps an existing data frame’s columns onto the same format.</li>
 <li>
 <strong>Plots</strong> — <code><a href="reference/plot_lollipop.html">plot_lollipop()</a></code>, <code><a href="reference/plot_consequence_summary.html">plot_consequence_summary()</a></code>, <code><a href="reference/plot_variant_spectrum.html">plot_variant_spectrum()</a></code>, <code><a href="reference/plot_oncoprint.html">plot_oncoprint()</a></code> (also <code><a href="reference/plot_oncoprint.html">plot_waterfall()</a></code>, an alias for the same function), and <code><a href="reference/plot_tmb.html">plot_tmb()</a></code>.</li>
 <li>
@@ -132,33 +132,13 @@
 <p><img src="reference/figures/README-customise-1.png" alt="" width="100%"></p>
 </div>
 <div class="section level2">
-<h2 id="package-structure">Package structure<a class="anchor" aria-label="anchor" href="#package-structure"></a>
-</h2>
-<div class="sourceCode" id="cb8"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>ggvariant<span class="sc">/</span></span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>├── R<span class="sc">/</span></span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>│   ├── ggvariant<span class="sc">-</span>package.R       <span class="co"># Package documentation</span></span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>│   ├── read_vcf.R                <span class="co"># read_vcf() and coerce_variants()</span></span>
-<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>│   ├── plot_lollipop.R           <span class="co"># plot_lollipop()</span></span>
-<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>│   ├── plot_functions.R          <span class="co"># plot_consequence_summary(), plot_variant_spectrum()</span></span>
-<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>│   └── utils.R                   <span class="co"># Theme, palettes, shared helpers</span></span>
-<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>├── tests<span class="sc">/</span></span>
-<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>│   └── testthat<span class="sc">/</span></span>
-<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>│       └── test<span class="sc">-</span>core.R           <span class="co"># Unit tests</span></span>
-<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>├── inst<span class="sc">/</span></span>
-<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>│   └── extdata<span class="sc">/</span></span>
-<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>│       └── example.vcf           <span class="co"># Bundled example VCF</span></span>
-<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>├── DESCRIPTION</span>
-<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>└── NAMESPACE</span></code></pre></div>
-</div>
-<div class="section level2">
 <h2 id="roadmap">Roadmap<a class="anchor" aria-label="anchor" href="#roadmap"></a>
 </h2>
+<p>Planned work is tracked in the <a href="https://github.com/josh45-source/ggvariant/issues" class="external-link">issues</a> and <a href="https://github.com/josh45-source/ggvariant/milestones" class="external-link">milestones</a>. Ideas on the list:</p>
 <ul class="task-list">
-<li><label><input type="checkbox"><code><a href="reference/plot_oncoprint.html">plot_oncoprint()</a></code> — sample × gene mutation matrix</label></li>
+<li><label><input type="checkbox">96-class trinucleotide context spectrum, with <code>BSgenome</code> support</label></li>
+<li><label><input type="checkbox"><code>plot_rainfall()</code> — kataegis / mutation density along the genome</label></li>
 <li><label><input type="checkbox"><code>plot_copy_number()</code> — CNV segment visualisation</label></li>
-<li><label><input type="checkbox"><code>plot_rainfall()</code> — kataegis / mutation density along genome</label></li>
-<li><label><input type="checkbox"><code><a href="reference/plot_tmb.html">plot_tmb()</a></code> — tumour mutation burden comparison across cohorts</label></li>
-<li><label><input type="checkbox">BSgenome integration for automatic trinucleotide context extraction</label></li>
 <li><label><input type="checkbox">Shiny module for non-coding users</label></li>
 </ul>
 </div>
@@ -180,8 +160,10 @@
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>If you use <code>ggvariant</code> in your research, please cite:</p>
-<p>Ayo, J. J. (2026). <em>ggvariant: Tidy, ggplot2-native visualization for genomic variants</em> (R package version 0.1.0). CRAN. <a href="https://doi.org/10.32614/CRAN.package.ggvariant" class="external-link uri">https://doi.org/10.32614/CRAN.package.ggvariant</a></p>
+<p>If you use <code>ggvariant</code> in your research, please cite it. Run <code>citation("ggvariant")</code> for the reference to your installed version, or use:</p>
+<blockquote>
+<p>Ayo, J. J. (2026). <em>ggvariant: Tidy, ggplot2-native visualization for genomic variants</em>. R package. <a href="https://doi.org/10.32614/CRAN.package.ggvariant" class="external-link uri">https://doi.org/10.32614/CRAN.package.ggvariant</a></p>
+</blockquote>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

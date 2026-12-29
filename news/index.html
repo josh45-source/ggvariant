@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggvariant</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,12 +82,17 @@
 <code><a href="../reference/plot_lollipop.html">plot_lollipop()</a></code> and <code><a href="../reference/plot_tmb.html">plot_tmb()</a></code> work with just their documented columns (<a href="https://github.com/josh45-source/ggvariant/issues/12" class="external-link">#12</a>).</li>
 </ul></div>
 </div>
+<div class="section level3">
+<h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>
+<ul><li>The introductory vignette covers <code><a href="../reference/plot_oncoprint.html">plot_oncoprint()</a></code> and <code><a href="../reference/plot_tmb.html">plot_tmb()</a></code>, and draws protein domains against real amino acid positions instead of rescaled genomic ones.</li>
+<li>The BRCA2 frameshift in the example VCF is now a one-base deletion. It was a substitution, which cannot cause a frameshift.</li>
+</ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="ggvariant-020">ggvariant 0.2.0<a class="anchor" aria-label="anchor" href="#ggvariant-020"></a></h2><p class="text-muted">CRAN release: 2026-08-21</p>
 <div class="section level3">
 <h3 id="new-features-0-2-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-2-0"></a></h3>
-<ul><li>Added <code><a href="../reference/plot_oncoprint.html">plot_oncoprint()</a></code> / <code><a href="../reference/plot_oncoprint.html">plot_waterfall()</a></code>: a gene-by-sample mutation matrix (the same visualisation under the <code>ComplexHeatmap</code>/cBioPortal and <code>GenVisR</code>/<code>maftools</code> community names, respectively). Genes are ranked by descending number of altered samples; samples are ordered by the memo-sort/cascade algorithm for the characteristic staircase pattern. Multi-hit cells (a gene mutated more than once in one sample) render as a distinct <code>"Multi_Hit"</code> category. Supports an optional clinical annotation track from a sample-metadata data frame. Suggested by Nour-al-dain Marzouka (#N).</li>
+<ul><li>Added <code><a href="../reference/plot_oncoprint.html">plot_oncoprint()</a></code> / <code><a href="../reference/plot_oncoprint.html">plot_waterfall()</a></code>: a gene-by-sample mutation matrix (the same visualisation under the <code>ComplexHeatmap</code>/cBioPortal and <code>GenVisR</code>/<code>maftools</code> community names, respectively). Genes are ranked by descending number of altered samples; samples are ordered by the memo-sort/cascade algorithm for the characteristic staircase pattern. Multi-hit cells (a gene mutated more than once in one sample) render as a distinct <code>"Multi_Hit"</code> category. Supports an optional clinical annotation track from a sample-metadata data frame. Suggested by Nour-al-dain Marzouka.</li>
 <li>Added <code><a href="../reference/plot_tmb.html">plot_tmb()</a></code>: a per-sample tumour mutational burden bar chart, raw counts or normalised to mutations/Mb.</li>
 <li>
 <code><a href="../reference/read_vcf.html">read_vcf()</a></code>’s <code>gvf</code> objects now have real <code><a href="../reference/gvf-methods.html">print.gvf()</a></code> and <code><a href="../reference/gvf-methods.html">summary.gvf()</a></code> methods, showing a compact header and consequence/ sample/chromosome breakdowns instead of a raw <code>data.frame</code> dump.</li>

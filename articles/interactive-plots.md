@@ -17,14 +17,14 @@ library(ggvariant)
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [19ms]
+#> ✔ Reading VCF: example.vcf [27ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 ```
 
 ## Interactive lollipop plot
 
-Hovering over a point shows the position, amino-acid change,
+Hovering over a point shows the gene, position, base change,
 consequence, and sample.
 
 ``` r

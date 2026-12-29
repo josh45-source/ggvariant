@@ -7,7 +7,7 @@ library(ggvariant)
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [16ms]
+#> ✔ Reading VCF: example.vcf [24ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 ```
@@ -41,7 +41,7 @@ plot_consequence_summary(variants, group_by = "gene", top_n = 6)
 ``` r
 
 plot_variant_spectrum(variants, facet_by_sample = TRUE)
-#> Excluded 2 non-SNV records from spectrum plot.
+#> Excluded 3 non-SNV records from spectrum plot.
 ```
 
 ![](gallery_files/figure-html/spectrum-1.png)
