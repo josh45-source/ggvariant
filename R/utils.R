@@ -249,7 +249,8 @@ theme_ggvariant <- function(base_size = 12, base_family = "") {
 # Factor columns would otherwise be read as their integer codes.
 .factors_to_character <- function(x) {
   cols <- intersect(
-    c("chrom", "ref", "alt", "consequence", "gene", "sample"), colnames(x)
+    c("chrom", "ref", "alt", "consequence", "gene", "sample", "transcript"),
+    colnames(x)
   )
   is_fct <- vapply(cols, function(col) is.factor(x[[col]]), logical(1))
   for (col in cols[is_fct]) x[[col]] <- as.character(x[[col]])

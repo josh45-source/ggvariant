@@ -11,12 +11,14 @@
 #'
 #' @param variants A `gvf` object from [read_vcf()] or [coerce_variants()],
 #'   or any `data.frame` with columns `pos`, `consequence`, and optionally
-#'   `gene`, `sample`, `ref` and `alt`.
+#'   `gene`, `sample`, `ref` and `alt`. `position = "protein"` needs a
+#'   `protein_pos` column instead of `pos`.
 #' @param gene Character. Gene to filter on. If `NULL` and `variants` contains
 #'   a `gene` column, the most-mutated gene is chosen automatically.
 #' @param domains A `data.frame` with columns `name`, `start`, `end` (amino
 #'   acid positions) for domain annotation. `NULL` (default) omits domains.
-#'   They must be on the same scale as `pos`: domains that lie entirely away
+#'   They must be on the same scale as the variants, so genomic positions need
+#'   `position = "protein"`. Domains that lie entirely away
 #'   from the variants, such as amino acid domains on genomic positions, are
 #'   left out with a warning.
 #' @param color_by Column name to use for dot colour. Default `"consequence"`.
@@ -25,17 +27,20 @@
 #'   `color_by`. `NULL` uses the built-in consequence palette, or generates one
 #'   colour per category for any other column.
 #' @param protein_length Integer. Total length of the protein in amino acids,
-#'   used to scale the x-axis. If `NULL` (default), the x-axis covers the range
-#'   of the variants and is labelled "Genomic position", since `pos` is assumed
-#'   to be a raw genomic coordinate. Supplying `protein_length` is taken as a
-#'   signal that `pos` has already been rescaled to protein coordinates (as
-#'   in the `@examples` below), and labels the x-axis "Amino acid position"
-#'   instead.
+#'   used to scale the x-axis. If `NULL` (default), a protein is drawn up to the
+#'   last variant or domain. With `position = "genomic"`, supplying it means that
+#'   `pos` already holds amino acid positions, and the x-axis is labelled so.
 #' @param stack_dots Logical. If `TRUE` (default), dots at the same position
 #'   are stacked vertically (beeswarm-style) rather than overlapping.
 #' @param title Character. Plot title. Defaults to the gene name.
 #' @param interactive Logical. If `TRUE`, returns a `plotly` interactive plot
 #'   (requires the `plotly` package).
+#' @param position What to draw along the x-axis: `"genomic"` (default) uses
+#'   the `pos` column, `"protein"` the amino acid positions in `protein_pos`,
+#'   which [read_vcf()] takes from the annotation. Variants with no protein
+#'   position, such as intronic ones, are then left out with a message.
+#'   A warning is given if the positions come from more than one `transcript`,
+#'   because their numbering can differ.
 #'
 #' @return A `ggplot` object (or a `plotly` object when `interactive = TRUE`).
 #'
@@ -52,7 +57,7 @@
 #' # With domain annotation: variants and domains in amino acid positions
 #' tp53 <- data.frame(
 #'   gene        = "TP53",
-#'   pos         = c(175, 213, 248, 273),
+#'   protein_pos = c(175, 213, 248, 273),
 #'   consequence = c("missense_variant", "stop_gained",
 #'                   "missense_variant", "missense_variant")
 #' )
@@ -61,7 +66,8 @@
 #'   start = c(1, 102, 323),
 #'   end   = c(67, 292, 356)
 #' )
-#' plot_lollipop(tp53, domains = tp53_domains, protein_length = 393)
+#' plot_lollipop(tp53, position = "protein", domains = tp53_domains,
+#'               protein_length = 393)
 #'
 #' @references
 #' Paysan-Lafosse T, Andreeva A, Blum M, et al. (2025). The Pfam protein
@@ -80,9 +86,19 @@ plot_lollipop <- function(variants,
                           protein_length = NULL,
                           stack_dots     = TRUE,
                           title          = NULL,
-                          interactive    = FALSE) {
+                          interactive    = FALSE,
+                          position       = c("genomic", "protein")) {
 
-  variants <- .prepare_variants(variants, required = "pos")
+  position <- match.arg(position)
+  if (position == "protein" && !"protein_pos" %in% colnames(variants))
+    cli::cli_abort(c(
+      "{.code position = \"protein\"} needs a {.field protein_pos} column.",
+      "i" = "{.fn read_vcf} adds it if the file's annotations contain protein \\
+             positions."
+    ))
+  variants <- .prepare_variants(
+    variants, required = if (position == "protein") "protein_pos" else "pos"
+  )
   if (color_by == "consequence") variants <- .ensure_consequence(variants)
 
   # Gene selection
@@ -97,6 +113,8 @@ plot_lollipop <- function(variants,
   }
   if (nrow(variants) == 0)
     cli::cli_abort("No variants remaining after filtering for gene {.val {gene}}.")
+
+  if (position == "protein") variants <- .use_protein_pos(variants)
 
   # Resolve colour column
   if (!color_by %in% colnames(variants))
@@ -123,22 +141,22 @@ plot_lollipop <- function(variants,
 
   if (!is.null(domains)) {
     .check_domain_df(domains)
-    if (is.null(protein_length) && !.domains_overlap(domains, variants$pos)) {
+    if (is.null(protein_length) && position == "genomic" &&
+        !.domains_overlap(domains, variants$pos)) {
       cli::cli_warn(c(
         "{.arg domains} do not overlap the variant positions and are not drawn.",
-        "i" = "Domains and {.field pos} must use the same scale. For amino \\
-               acid domains, convert {.field pos} to amino acid positions and \\
-               set {.arg protein_length}."
+        "i" = "Domains and variants must use the same scale. For amino acid \\
+               domains, use {.code position = \"protein\"}."
       ))
       domains <- NULL
     }
   }
+  if (position == "protein" && is.null(protein_length))
+    protein_length <- max(variants$pos, domains$end, na.rm = TRUE)
   axis <- .lollipop_axis(variants$pos, protein_length, domains)
   plot_title <- title %||% if (!is.null(gene)) paste(gene, "variants") else "Variant lollipop"
-  # `pos` is a raw genomic coordinate unless the caller has already rescaled
-  # it into protein space themselves -- an explicit `protein_length` is that
-  # signal (it's meaningless otherwise), so only then is "Amino acid
-  # position" accurate.
+  # A protein length is only meaningful if the positions are amino acids, so
+  # giving one also marks `pos` as already rescaled by the caller.
   x_lab <- if (!is.null(protein_length)) "Amino acid position" else "Genomic position"
 
   p <- ggplot2::ggplot(variants,
@@ -214,6 +232,31 @@ plot_lollipop <- function(variants,
 }
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+
+# Puts the amino acid positions in `pos`, and drops variants without one.
+.use_protein_pos <- function(variants) {
+  if (!is.numeric(variants$protein_pos))
+    cli::cli_abort("Column {.field protein_pos} must be numeric.")
+  has_pos <- !is.na(variants$protein_pos)
+  if (!any(has_pos))
+    cli::cli_abort("None of the variants has a protein position.")
+  if (!all(has_pos))
+    cli::cli_inform(
+      "Left out {sum(!has_pos)} variant{?s} with no protein position."
+    )
+  variants     <- variants[has_pos, , drop = FALSE]
+  variants$pos <- variants$protein_pos
+
+  transcripts <- unique(stats::na.omit(variants$transcript))
+  if (length(transcripts) > 1L)
+    cli::cli_warn(c(
+      "Protein positions come from {length(transcripts)} transcripts, whose \\
+       numbering can differ: {.val {transcripts}}.",
+      "i" = "To compare positions, annotate the variants on one transcript per \\
+             gene, such as the canonical one."
+    ))
+  variants
+}
 
 .stack_positions <- function(df) {
   df <- df[order(df$pos), ]

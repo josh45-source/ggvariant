@@ -13,20 +13,23 @@ plot_lollipop(
   protein_length = NULL,
   stack_dots = TRUE,
   title = NULL,
-  interactive = FALSE
+  interactive = FALSE,
+  position = c("genomic", "protein")
 )
 }
 \arguments{
 \item{variants}{A \code{gvf} object from \code{\link[=read_vcf]{read_vcf()}} or \code{\link[=coerce_variants]{coerce_variants()}},
 or any \code{data.frame} with columns \code{pos}, \code{consequence}, and optionally
-\code{gene}, \code{sample}, \code{ref} and \code{alt}.}
+\code{gene}, \code{sample}, \code{ref} and \code{alt}. \code{position = "protein"} needs a
+\code{protein_pos} column instead of \code{pos}.}
 
 \item{gene}{Character. Gene to filter on. If \code{NULL} and \code{variants} contains
 a \code{gene} column, the most-mutated gene is chosen automatically.}
 
 \item{domains}{A \code{data.frame} with columns \code{name}, \code{start}, \code{end} (amino
 acid positions) for domain annotation. \code{NULL} (default) omits domains.
-They must be on the same scale as \code{pos}: domains that lie entirely away
+They must be on the same scale as the variants, so genomic positions need
+\code{position = "protein"}. Domains that lie entirely away
 from the variants, such as amino acid domains on genomic positions, are
 left out with a warning.}
 
@@ -38,12 +41,9 @@ Set to \code{"sample"} to colour by sample instead.}
 colour per category for any other column.}
 
 \item{protein_length}{Integer. Total length of the protein in amino acids,
-used to scale the x-axis. If \code{NULL} (default), the x-axis covers the range
-of the variants and is labelled "Genomic position", since \code{pos} is assumed
-to be a raw genomic coordinate. Supplying \code{protein_length} is taken as a
-signal that \code{pos} has already been rescaled to protein coordinates (as
-in the \verb{@examples} below), and labels the x-axis "Amino acid position"
-instead.}
+used to scale the x-axis. If \code{NULL} (default), a protein is drawn up to the
+last variant or domain. With \code{position = "genomic"}, supplying it means that
+\code{pos} already holds amino acid positions, and the x-axis is labelled so.}
 
 \item{stack_dots}{Logical. If \code{TRUE} (default), dots at the same position
 are stacked vertically (beeswarm-style) rather than overlapping.}
@@ -52,6 +52,13 @@ are stacked vertically (beeswarm-style) rather than overlapping.}
 
 \item{interactive}{Logical. If \code{TRUE}, returns a \code{plotly} interactive plot
 (requires the \code{plotly} package).}
+
+\item{position}{What to draw along the x-axis: \code{"genomic"} (default) uses
+the \code{pos} column, \code{"protein"} the amino acid positions in \code{protein_pos},
+which \code{\link[=read_vcf]{read_vcf()}} takes from the annotation. Variants with no protein
+position, such as intronic ones, are then left out with a message.
+A warning is given if the positions come from more than one \code{transcript},
+because their numbering can differ.}
 }
 \value{
 A \code{ggplot} object (or a \code{plotly} object when \code{interactive = TRUE}).
@@ -79,7 +86,7 @@ plot_lollipop(variants, gene = "TP53")
 # With domain annotation: variants and domains in amino acid positions
 tp53 <- data.frame(
   gene        = "TP53",
-  pos         = c(175, 213, 248, 273),
+  protein_pos = c(175, 213, 248, 273),
   consequence = c("missense_variant", "stop_gained",
                   "missense_variant", "missense_variant")
 )
@@ -88,7 +95,8 @@ tp53_domains <- data.frame(
   start = c(1, 102, 323),
   end   = c(67, 292, 356)
 )
-plot_lollipop(tp53, domains = tp53_domains, protein_length = 393)
+plot_lollipop(tp53, position = "protein", domains = tp53_domains,
+              protein_length = 393)
 
 }
 \references{

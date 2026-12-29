@@ -13,6 +13,9 @@
   listed (#16).
 * `read_vcf()` reads consequences and genes from `bcftools csq` files (`BCSQ`)
   (#16).
+* `read_vcf()` adds `protein_pos` and `transcript` columns when the annotations
+  contain them, and `plot_lollipop(position = "protein")` draws the variants at
+  those amino acid positions (#17).
 * `plot_oncoprint()` draws unaltered cells in light grey instead of leaving them
   blank (#15).
 

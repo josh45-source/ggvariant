@@ -31,7 +31,8 @@ multi-allelic sites, fields declared \code{Number=A} in the header (such as
 \item{annotation}{Which annotation to use when an allele has several, for
 example one per transcript: \code{"first"} (default) takes the first one listed,
 \code{"most_severe"} the one whose consequence ranks highest in Ensembl's order
-of severity. Both \code{gene} and \code{consequence} come from the chosen annotation.}
+of severity. \code{gene}, \code{consequence}, \code{protein_pos} and \code{transcript} all come
+from the chosen annotation.}
 }
 \value{
 A \code{gvf} (genomic variant frame) — a \code{data.frame} with columns:
@@ -47,6 +48,10 @@ or the record has no GT field to say which samples carry it)}
 \item{consequence}{Variant consequence if an ANN, CSQ or BCSQ INFO field
 is present}
 \item{gene}{Gene symbol if an ANN, CSQ or BCSQ INFO field is present}
+\item{protein_pos}{Position of the first affected amino acid. Only
+present if the annotations of the file contain protein positions}
+\item{transcript}{Transcript (or other feature) that the annotation
+refers to. Only present if the annotations of the file name one}
 }
 Additional columns are appended when \code{info_fields} is non-\code{NULL}.
 }
@@ -72,6 +77,10 @@ SnpEff use, such as \code{missense_variant}. \verb{bcftools csq} often lists
 \code{annotation = "most_severe"} is usually the better choice for its files. It
 can also record which consequence applies to each haplotype of a sample; this
 is not used.
+
+\strong{Protein positions} are counted along the transcript of the chosen
+annotation, so they can only be compared between variants annotated on the
+same \code{transcript}. See \code{position} in \code{\link[=plot_lollipop]{plot_lollipop()}}.
 
 \strong{Records without genotypes.} Some callers (e.g. Strelka somatic calls)
 write sample columns without a \code{GT} field. Those records do not say which
