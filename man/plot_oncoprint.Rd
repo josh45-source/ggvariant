@@ -52,8 +52,9 @@ automatically. Unlike \code{\link[=plot_consequence_summary]{plot_consequence_su
 full breakdown of consequence types, \code{plot_oncoprint()} only
 distinguishes \code{missense_variant}, \code{stop_gained}, \code{frameshift_variant},
 \code{synonymous_variant}, and \code{Multi_Hit} by colour (plus their common MAF/
-SnpEff aliases, e.g. \code{Missense_Mutation}); every other consequence term
-is shown under \code{"Other"} rather than being dropped.}
+SnpEff aliases, e.g. \code{Missense_Mutation} or \code{Frame_Shift_Del}); every
+other consequence term is shown under \code{"Other"}, and a missing one under
+\code{"Unknown"}, rather than being dropped.}
 
 \item{interactive}{Logical. Returns a \code{plotly} object if \code{TRUE}.}
 }
@@ -126,10 +127,10 @@ efficient and comprehensive analysis of somatic variants in cancer.
 \seealso{
 \code{\link[=plot_tmb]{plot_tmb()}}, \code{\link[=plot_consequence_summary]{plot_consequence_summary()}}, \code{\link[=gv_palette]{gv_palette()}}
 
-Other ggvariant plots: 
-\code{\link{plot_consequence_summary}()},
-\code{\link{plot_lollipop}()},
-\code{\link{plot_tmb}()},
-\code{\link{plot_variant_spectrum}()}
+Other ggvariant plots:
+\code{\link[=plot_consequence_summary]{plot_consequence_summary()}},
+\code{\link[=plot_lollipop]{plot_lollipop()}},
+\code{\link[=plot_tmb]{plot_tmb()}},
+\code{\link[=plot_variant_spectrum]{plot_variant_spectrum()}}
 }
 \concept{ggvariant plots}

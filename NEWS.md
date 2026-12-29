@@ -30,6 +30,36 @@ field order, please re-run your analysis.
   are dropped, and symbolic alleles such as `<DEL>` are no longer classified by
   the length of their name (#8).
 
+### Plots
+
+* `plot_lollipop(color_by = )` gives each category its own colour for any column
+  other than `"consequence"`, instead of drawing every dot grey. On genomic
+  positions, the x-axis now covers the variants instead of starting at 0.
+  Domains on a different scale from the variants are left out with a warning
+  (#10).
+* `plot_oncoprint()` shows MAF `Frame_Shift_Del` and `Frame_Shift_Ins` as
+  frameshifts instead of `"Other"`. In all plots, compound terms such as
+  `missense_variant&splice_region_variant` use their first, most severe term,
+  and a missing consequence is shown as `"Unknown"` (#11).
+* `plot_consequence_summary(position = "dodge")` draws one bar for labels that
+  merge, with the correct height (#11).
+* `gv_palette("consequence")` gains colours for `splice_donor_variant`,
+  `splice_acceptor_variant`, `splice_region_variant` and `start_lost` (#11).
+* `plot_variant_spectrum()` excludes alleles that are not A, C, G or T, accepts
+  lowercase bases, and always shows all six classes (#12).
+
+### Data frames
+
+* Factor columns are now read by their labels. Before, `plot_oncoprint()` could
+  show the wrong consequence for a gene (#12).
+* `coerce_variants()` errors when a column that you name explicitly does not
+  exist, instead of ignoring it (#12).
+* Unknown sample names in the plot functions give a clear error, or a warning if
+  other samples match. Variants with no sample are reported when a per-sample
+  plot leaves them out (#12).
+* `plot_lollipop()` and `plot_tmb()` work with just their documented columns
+  (#12).
+
 # ggvariant 0.2.0
 
 ## New features

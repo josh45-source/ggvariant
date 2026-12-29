@@ -27,8 +27,8 @@ coerce_variants(
 \item{alt}{Column name containing alternate allele (default \code{"alt"}).}
 
 \item{consequence}{Column name containing variant consequence annotation,
-e.g. \code{"Missense_Mutation"}. If \code{NULL}, consequence is inferred from
-REF/ALT lengths.}
+e.g. \code{"Missense_Mutation"}. If \code{NULL}, or if there is no
+\code{"consequence"} column, consequence is inferred from REF/ALT lengths.}
 
 \item{gene}{Column name containing gene symbol (default \code{"gene"}).}
 
@@ -41,6 +41,10 @@ A \code{gvf} object.
 If you already have variant data in a \code{data.frame} (e.g. exported from
 Excel, a database, or another tool), use this function to prepare it for
 use with \code{ggvariant} plotting functions.
+}
+\details{
+The default \code{consequence}, \code{gene} and \code{sample} columns are optional. A name
+that you give explicitly must exist in \code{x}.
 }
 \examples{
 df <- data.frame(
@@ -67,7 +71,7 @@ variants <- coerce_variants(df,
 \seealso{
 \code{\link[=read_vcf]{read_vcf()}}
 
-Other ggvariant input: 
-\code{\link{read_vcf}()}
+Other ggvariant input:
+\code{\link[=read_vcf]{read_vcf()}}
 }
 \concept{ggvariant input}

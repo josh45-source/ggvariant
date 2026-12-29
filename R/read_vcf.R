@@ -209,10 +209,14 @@ read_vcf <- function(path,
 #' @param ref Column name containing reference allele (default `"ref"`).
 #' @param alt Column name containing alternate allele (default `"alt"`).
 #' @param consequence Column name containing variant consequence annotation,
-#'   e.g. `"Missense_Mutation"`. If `NULL`, consequence is inferred from
-#'   REF/ALT lengths.
+#'   e.g. `"Missense_Mutation"`. If `NULL`, or if there is no
+#'   `"consequence"` column, consequence is inferred from REF/ALT lengths.
 #' @param gene Column name containing gene symbol (default `"gene"`).
 #' @param sample Column name containing sample identifier (default `"sample"`).
+#'
+#' @details
+#' The default `consequence`, `gene` and `sample` columns are optional. A name
+#' that you give explicitly must exist in `x`.
 #'
 #' @return A `gvf` object.
 #'
@@ -264,9 +268,13 @@ coerce_variants <- function(x,
   pos         <- .check_col(pos)
   ref         <- .check_col(ref)
   alt         <- .check_col(alt)
-  consequence <- .check_col(consequence, required = FALSE)
-  gene        <- .check_col(gene,        required = FALSE)
-  sample      <- .check_col(sample,      required = FALSE)
+  consequence <- .check_col(consequence, required = !missing(consequence))
+  gene        <- .check_col(gene,        required = !missing(gene))
+  sample      <- .check_col(sample,      required = !missing(sample))
+
+  # Factors would otherwise be read as their integer codes
+  for (col in c(chrom, pos, ref, alt, consequence, gene, sample))
+    if (is.factor(x[[col]])) x[[col]] <- as.character(x[[col]])
 
   out <- data.frame(
     chrom  = x[[chrom]],
