@@ -27,7 +27,7 @@ plot_consequence_summary(
   or
   [`coerce_variants()`](https://josh45-source.github.io/ggvariant/reference/coerce_variants.md),
   or any `data.frame` with columns `pos`, `consequence`, and optionally
-  `gene` and `sample`.
+  `gene`, `sample`, `ref` and `alt`.
 
 - samples:
 
@@ -50,8 +50,8 @@ plot_consequence_summary(
 
 - palette:
 
-  Named character vector of colours for each consequence/sample
-  category. `NULL` uses the built-in `ggvariant` palette.
+  Named character vector of colours keyed by consequence. `NULL` uses
+  the built-in `gv_palette("consequence")`.
 
 - flip:
 

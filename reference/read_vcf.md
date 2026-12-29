@@ -20,7 +20,7 @@ read_vcf(path, samples = NULL, pass_only = TRUE, info_fields = NULL)
 - samples:
 
   Character vector of sample names to retain. `NULL` (default) keeps all
-  samples.
+  samples. Names that are not in the VCF header are an error.
 
 - pass_only:
 
@@ -32,7 +32,10 @@ read_vcf(path, samples = NULL, pass_only = TRUE, info_fields = NULL)
   Character vector of INFO field IDs to expand into columns of the
   returned `gvf` object, or `"all"` to expand all INFO fields present in
   the file. `NULL` (default) adds no extra INFO columns (`ANN`/`CSQ`
-  annotations are still parsed into `gene` and `consequence`).
+  annotations are still parsed into `gene` and `consequence`). At
+  multi-allelic sites, fields declared `Number=A` in the header (such as
+  `AF`) are split so that each row holds the value for its own ALT
+  allele.
 
 ## Value
 
@@ -64,7 +67,8 @@ A `gvf` (genomic variant frame) — a `data.frame` with columns:
 
 - sample:
 
-  Sample name (NA for single-sample VCFs without GT field)
+  Sample carrying the allele (NA if the VCF has no samples, or the
+  record has no GT field to say which samples carry it)
 
 - consequence:
 
@@ -75,6 +79,22 @@ A `gvf` (genomic variant frame) — a `data.frame` with columns:
   Gene symbol if ANN/CSQ INFO field is present
 
 Additional columns are appended when `info_fields` is non-`NULL`.
+
+## Details
+
+**Multi-allelic sites** are split into one row per ALT allele. A sample
+is attached to a row only if its genotype contains that specific allele.
+
+**Annotations.** The order of the `ANN`/`CSQ` subfields is read from the
+`##INFO` header line, falling back to the SnpEff/VEP default order. Each
+row takes the first annotation listed for its own ALT allele.
+
+**Records without genotypes.** Some callers (e.g. Strelka somatic calls)
+write sample columns without a `GT` field. Those records do not say
+which samples carry the variant, so they are kept once with
+`sample = NA` and a warning is given.
+
+Records with no alternate allele (`ALT` of `"."`) are dropped.
 
 ## References
 
@@ -108,16 +128,16 @@ Other ggvariant input:
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [7ms]
+#> ✔ Reading VCF: example.vcf [14ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 head(variants)
 #> <gvf: 6 variants, 1 sample, 3 chromosomes, 4 genes>
 #>   chrom      pos ref alt qual filter        consequence  gene   sample
 #> 1 chr17  7577120   C   T  250   PASS   missense_variant  TP53 TUMOR_S1
-#> 3 chr17  7578210   G   T   95   PASS        stop_gained  TP53 TUMOR_S1
-#> 4 chr17  7579472   A   G  310   PASS synonymous_variant  TP53 TUMOR_S1
-#> 6 chr13 32914437   G   A  175   PASS frameshift_variant BRCA2 TUMOR_S1
-#> 7 chr17 41244000  AT   A  310   PASS frameshift_variant BRCA1 TUMOR_S1
-#> 9  chr7 55242465   C   A   90   PASS synonymous_variant  EGFR TUMOR_S1
+#> 2 chr17  7578210   G   T   95   PASS        stop_gained  TP53 TUMOR_S1
+#> 3 chr17  7579472   A   G  310   PASS synonymous_variant  TP53 TUMOR_S1
+#> 4 chr13 32914437   G   A  175   PASS frameshift_variant BRCA2 TUMOR_S1
+#> 5 chr17 41244000  AT   A  310   PASS frameshift_variant BRCA1 TUMOR_S1
+#> 6  chr7 55242465   C   A   90   PASS synonymous_variant  EGFR TUMOR_S1
 ```

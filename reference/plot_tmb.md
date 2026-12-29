@@ -24,7 +24,7 @@ plot_tmb(
   [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
   or
   [`coerce_variants()`](https://josh45-source.github.io/ggvariant/reference/coerce_variants.md),
-  or any `data.frame` with `sample` and `pos` columns.
+  or any `data.frame` with a `sample` column and one row per mutation.
 
 - samples:
 
@@ -91,7 +91,7 @@ Other ggvariant plots:
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [11ms]
+#> ✔ Reading VCF: example.vcf [8ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 

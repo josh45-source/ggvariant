@@ -23,13 +23,13 @@ plot_variant_spectrum(
 
 - variants:
 
-  A `gvf` object or compatible `data.frame` containing SNVs. Indels are
-  automatically excluded.
+  A `gvf` object or compatible `data.frame` containing SNVs. Indels and
+  alleles other than A, C, G and T are excluded.
 
 - sample:
 
-  Character. Sample name to filter on. `NULL` uses all variants pooled
-  (or facets by sample if `facet_by_sample = TRUE`).
+  Character. Sample name(s) to filter on. `NULL` uses all variants
+  pooled (or facets by sample if `facet_by_sample = TRUE`).
 
 - context:
 

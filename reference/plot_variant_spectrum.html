@@ -70,11 +70,11 @@ optionally broken down by trinucleotide context.</p>
 
 <dl><dt id="arg-variants">variants<a class="anchor" aria-label="anchor" href="#arg-variants"></a></dt>
 <dd><p>A <code>gvf</code> object or compatible <code>data.frame</code> containing SNVs.
-Indels are automatically excluded.</p></dd>
+Indels and alleles other than A, C, G and T are excluded.</p></dd>
 
 
 <dt id="arg-sample">sample<a class="anchor" aria-label="anchor" href="#arg-sample"></a></dt>
-<dd><p>Character. Sample name to filter on. <code>NULL</code> uses all variants
+<dd><p>Character. Sample name(s) to filter on. <code>NULL</code> uses all variants
 pooled (or facets by sample if <code>facet_by_sample = TRUE</code>).</p></dd>
 
 

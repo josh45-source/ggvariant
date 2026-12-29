@@ -75,8 +75,9 @@ plot_waterfall(
   `plot_oncoprint()` only distinguishes `missense_variant`,
   `stop_gained`, `frameshift_variant`, `synonymous_variant`, and
   `Multi_Hit` by colour (plus their common MAF/ SnpEff aliases, e.g.
-  `Missense_Mutation`); every other consequence term is shown under
-  `"Other"` rather than being dropped.
+  `Missense_Mutation` or `Frame_Shift_Del`); every other consequence
+  term is shown under `"Other"`, and a missing one under `"Unknown"`,
+  rather than being dropped.
 
 - interactive:
 
@@ -147,7 +148,7 @@ Other ggvariant plots:
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [6ms]
+#> ✔ Reading VCF: example.vcf [7ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 

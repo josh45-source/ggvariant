@@ -68,7 +68,7 @@ across one or more samples, producing a stacked or grouped bar chart.</p>
 <dl><dt id="arg-variants">variants<a class="anchor" aria-label="anchor" href="#arg-variants"></a></dt>
 <dd><p>A <code>gvf</code> object from <code><a href="read_vcf.html">read_vcf()</a></code> or <code><a href="coerce_variants.html">coerce_variants()</a></code>,
 or any <code>data.frame</code> with columns <code>pos</code>, <code>consequence</code>, and optionally
-<code>gene</code> and <code>sample</code>.</p></dd>
+<code>gene</code>, <code>sample</code>, <code>ref</code> and <code>alt</code>.</p></dd>
 
 
 <dt id="arg-samples">samples<a class="anchor" aria-label="anchor" href="#arg-samples"></a></dt>
@@ -92,8 +92,8 @@ total variant count. Default <code>10</code>.</p></dd>
 
 
 <dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
-<dd><p>Named character vector of colours for each consequence/sample
-category. <code>NULL</code> uses the built-in <code>ggvariant</code> palette.</p></dd>
+<dd><p>Named character vector of colours keyed by consequence.
+<code>NULL</code> uses the built-in <code>gv_palette("consequence")</code>.</p></dd>
 
 
 <dt id="arg-flip">flip<a class="anchor" aria-label="anchor" href="#arg-flip"></a></dt>

@@ -68,7 +68,7 @@ who already have variant data in a plain <code>data.frame</code> or <code>tibble
 
 <dt id="arg-samples">samples<a class="anchor" aria-label="anchor" href="#arg-samples"></a></dt>
 <dd><p>Character vector of sample names to retain. <code>NULL</code> (default)
-keeps all samples.</p></dd>
+keeps all samples. Names that are not in the VCF header are an error.</p></dd>
 
 
 <dt id="arg-pass-only">pass_only<a class="anchor" aria-label="anchor" href="#arg-pass-only"></a></dt>
@@ -80,7 +80,9 @@ equal to <code>"PASS"</code> or <code>"."</code> are retained.</p></dd>
 <dd><p>Character vector of INFO field IDs to expand into columns
 of the returned <code>gvf</code> object, or <code>"all"</code> to expand all INFO fields present
 in the file. <code>NULL</code> (default) adds no extra INFO columns (<code>ANN</code>/<code>CSQ</code>
-annotations are still parsed into <code>gene</code> and <code>consequence</code>).</p></dd>
+annotations are still parsed into <code>gene</code> and <code>consequence</code>). At
+multi-allelic sites, fields declared <code>Number=A</code> in the header (such as
+<code>AF</code>) are split so that each row holds the value for its own ALT allele.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -104,7 +106,8 @@ annotations are still parsed into <code>gene</code> and <code>consequence</code>
 <dd><p>FILTER field</p></dd>
 
 <dt>sample</dt>
-<dd><p>Sample name (NA for single-sample VCFs without GT field)</p></dd>
+<dd><p>Sample carrying the allele (NA if the VCF has no samples,
+or the record has no GT field to say which samples carry it)</p></dd>
 
 <dt>consequence</dt>
 <dd><p>Variant consequence if ANN/CSQ INFO field is present</p></dd>
@@ -114,6 +117,19 @@ annotations are still parsed into <code>gene</code> and <code>consequence</code>
 
 
 </dl><p>Additional columns are appended when <code>info_fields</code> is non-<code>NULL</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p><strong>Multi-allelic sites</strong> are split into one row per ALT allele. A sample is
+attached to a row only if its genotype contains that specific allele.</p>
+<p><strong>Annotations.</strong> The order of the <code>ANN</code>/<code>CSQ</code> subfields is read from the
+<code>##INFO</code> header line, falling back to the SnpEff/VEP default order. Each row
+takes the first annotation listed for its own ALT allele.</p>
+<p><strong>Records without genotypes.</strong> Some callers (e.g. Strelka somatic calls)
+write sample columns without a <code>GT</code> field. Those records do not say which
+samples carry the variant, so they are kept once with <code>sample = NA</code> and a
+warning is given.</p>
+<p>Records with no alternate allele (<code>ALT</code> of <code>"."</code>) are dropped.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -140,18 +156,18 @@ Predictor. <em>Genome Biology</em>, 17(1), 122.
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">vcf_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"example.vcf"</span>, package <span class="op">=</span> <span class="st">"ggvariant"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">variants</span> <span class="op">&lt;-</span> <span class="fu">read_vcf</span><span class="op">(</span><span class="va">vcf_file</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span> <span style="color: #B2B2B2;">[7ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span> <span style="color: #B2B2B2;">[14ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Loaded 19 variant records across 7 chromosomes.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">variants</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;gvf: 6 variants, 1 sample, 3 chromosomes, 4 genes&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   chrom      pos ref alt qual filter        consequence  gene   sample</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 chr17  7577120   C   T  250   PASS   missense_variant  TP53 TUMOR_S1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 chr17  7578210   G   T   95   PASS        stop_gained  TP53 TUMOR_S1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 chr17  7579472   A   G  310   PASS synonymous_variant  TP53 TUMOR_S1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 chr13 32914437   G   A  175   PASS frameshift_variant BRCA2 TUMOR_S1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7 chr17 41244000  AT   A  310   PASS frameshift_variant BRCA1 TUMOR_S1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  chr7 55242465   C   A   90   PASS synonymous_variant  EGFR TUMOR_S1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 chr17  7578210   G   T   95   PASS        stop_gained  TP53 TUMOR_S1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 chr17  7579472   A   G  310   PASS synonymous_variant  TP53 TUMOR_S1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 chr13 32914437   G   A  175   PASS frameshift_variant BRCA2 TUMOR_S1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 chr17 41244000  AT   A  310   PASS frameshift_variant BRCA1 TUMOR_S1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  chr7 55242465   C   A   90   PASS synonymous_variant  EGFR TUMOR_S1</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

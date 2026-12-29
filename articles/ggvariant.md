@@ -40,7 +40,7 @@ are extracted automatically.
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants  <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [22ms]
+#> ✔ Reading VCF: example.vcf [19ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 
@@ -48,11 +48,11 @@ head(variants)
 #> <gvf: 6 variants, 1 sample, 3 chromosomes, 4 genes>
 #>   chrom      pos ref alt qual filter        consequence  gene   sample
 #> 1 chr17  7577120   C   T  250   PASS   missense_variant  TP53 TUMOR_S1
-#> 3 chr17  7578210   G   T   95   PASS        stop_gained  TP53 TUMOR_S1
-#> 4 chr17  7579472   A   G  310   PASS synonymous_variant  TP53 TUMOR_S1
-#> 6 chr13 32914437   G   A  175   PASS frameshift_variant BRCA2 TUMOR_S1
-#> 7 chr17 41244000  AT   A  310   PASS frameshift_variant BRCA1 TUMOR_S1
-#> 9  chr7 55242465   C   A   90   PASS synonymous_variant  EGFR TUMOR_S1
+#> 2 chr17  7578210   G   T   95   PASS        stop_gained  TP53 TUMOR_S1
+#> 3 chr17  7579472   A   G  310   PASS synonymous_variant  TP53 TUMOR_S1
+#> 4 chr13 32914437   G   A  175   PASS frameshift_variant BRCA2 TUMOR_S1
+#> 5 chr17 41244000  AT   A  310   PASS frameshift_variant BRCA1 TUMOR_S1
+#> 6  chr7 55242465   C   A   90   PASS synonymous_variant  EGFR TUMOR_S1
 ```
 
 The result is a plain data frame with one row per variant per sample,
@@ -135,10 +135,6 @@ change `color_by`:
 ``` r
 
 plot_lollipop(variants, gene = "TP53", color_by = "sample")
-#> Warning: No shared levels found between `names(values)` of the manual scale and the
-#> data's colour values.
-#> No shared levels found between `names(values)` of the manual scale and the
-#> data's colour values.
 ```
 
 ![](ggvariant_files/figure-html/lollipop-sample-1.png)
@@ -259,24 +255,28 @@ p  # opens in RStudio viewer or browser
 
 # See the consequence colour palette
 gv_palette("consequence")
-#>     missense_variant             missense    Missense_Mutation 
-#>            "#FD8D3C"            "#FD8D3C"            "#FD8D3C" 
-#>   synonymous_variant           synonymous               Silent 
-#>            "#74C476"            "#74C476"            "#74C476" 
-#>   frameshift_variant  frameshift_deletion frameshift_insertion 
-#>            "#E31A1C"            "#E31A1C"            "#FC4E2A" 
-#>          stop_gained    Nonsense_Mutation            stop_lost 
-#>            "#800026"            "#800026"            "#BD0026" 
-#>  splice_site_variant          Splice_Site    inframe_insertion 
-#>            "#9E9AC8"            "#9E9AC8"            "#6BAED6" 
-#>     inframe_deletion         In_Frame_Del         In_Frame_Ins 
-#>            "#2171B5"            "#2171B5"            "#6BAED6" 
-#>  5_prime_UTR_variant  3_prime_UTR_variant       intron_variant 
-#>            "#BCBDDC"            "#DADAEB"            "#D9D9D9" 
-#>                  SNV             deletion            insertion 
-#>            "#BDBDBD"            "#41AB5D"            "#A1D99B" 
-#>                  MNV                Other 
-#>            "#F768A1"            "#7F7F7F"
+#>        missense_variant                missense       Missense_Mutation 
+#>               "#FD8D3C"               "#FD8D3C"               "#FD8D3C" 
+#>      synonymous_variant              synonymous                  Silent 
+#>               "#74C476"               "#74C476"               "#74C476" 
+#>      frameshift_variant     frameshift_deletion    frameshift_insertion 
+#>               "#E31A1C"               "#E31A1C"               "#FC4E2A" 
+#>             stop_gained       Nonsense_Mutation               stop_lost 
+#>               "#800026"               "#800026"               "#BD0026" 
+#>              start_lost    splice_donor_variant splice_acceptor_variant 
+#>               "#CE1256"               "#54278F"               "#756BB1" 
+#>   splice_region_variant     splice_site_variant             Splice_Site 
+#>               "#CBC9E2"               "#9E9AC8"               "#9E9AC8" 
+#>       inframe_insertion        inframe_deletion            In_Frame_Del 
+#>               "#6BAED6"               "#2171B5"               "#2171B5" 
+#>            In_Frame_Ins     5_prime_UTR_variant     3_prime_UTR_variant 
+#>               "#6BAED6"               "#BCBDDC"               "#DADAEB" 
+#>          intron_variant                     SNV                deletion 
+#>               "#D9D9D9"               "#BDBDBD"               "#41AB5D" 
+#>               insertion                     MNV                   Other 
+#>               "#A1D99B"               "#F768A1"               "#7F7F7F" 
+#>                 Unknown 
+#>               "#C7C7C7"
 
 # See the COSMIC SBS spectrum palette
 gv_palette("spectrum")

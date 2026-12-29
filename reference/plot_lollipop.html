@@ -72,7 +72,7 @@ annotations when domain boundaries are supplied.</p>
 <dl><dt id="arg-variants">variants<a class="anchor" aria-label="anchor" href="#arg-variants"></a></dt>
 <dd><p>A <code>gvf</code> object from <code><a href="read_vcf.html">read_vcf()</a></code> or <code><a href="coerce_variants.html">coerce_variants()</a></code>,
 or any <code>data.frame</code> with columns <code>pos</code>, <code>consequence</code>, and optionally
-<code>gene</code> and <code>sample</code>.</p></dd>
+<code>gene</code>, <code>sample</code>, <code>ref</code> and <code>alt</code>.</p></dd>
 
 
 <dt id="arg-gene">gene<a class="anchor" aria-label="anchor" href="#arg-gene"></a></dt>
@@ -82,7 +82,10 @@ a <code>gene</code> column, the most-mutated gene is chosen automatically.</p></
 
 <dt id="arg-domains">domains<a class="anchor" aria-label="anchor" href="#arg-domains"></a></dt>
 <dd><p>A <code>data.frame</code> with columns <code>name</code>, <code>start</code>, <code>end</code> (amino
-acid positions) for domain annotation. <code>NULL</code> (default) omits domains.</p></dd>
+acid positions) for domain annotation. <code>NULL</code> (default) omits domains.
+They must be on the same scale as <code>pos</code>: domains that lie entirely away
+from the variants, such as amino acid domains on genomic positions, are
+left out with a warning.</p></dd>
 
 
 <dt id="arg-color-by">color_by<a class="anchor" aria-label="anchor" href="#arg-color-by"></a></dt>
@@ -91,15 +94,16 @@ Set to <code>"sample"</code> to colour by sample instead.</p></dd>
 
 
 <dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
-<dd><p>Named character vector of colours for each consequence/sample
-category. <code>NULL</code> uses the built-in <code>ggvariant</code> palette.</p></dd>
+<dd><p>Named character vector of colours for each category of
+<code>color_by</code>. <code>NULL</code> uses the built-in consequence palette, or generates one
+colour per category for any other column.</p></dd>
 
 
 <dt id="arg-protein-length">protein_length<a class="anchor" aria-label="anchor" href="#arg-protein-length"></a></dt>
 <dd><p>Integer. Total length of the protein in amino acids,
-used to scale the x-axis. If <code>NULL</code> (default), inferred from <code>max(pos)</code>
-and the x-axis is labelled "Genomic position", since <code>pos</code> is assumed to
-be a raw genomic coordinate. Supplying <code>protein_length</code> is taken as a
+used to scale the x-axis. If <code>NULL</code> (default), the x-axis covers the range
+of the variants and is labelled "Genomic position", since <code>pos</code> is assumed
+to be a raw genomic coordinate. Supplying <code>protein_length</code> is taken as a
 signal that <code>pos</code> has already been rescaled to protein coordinates (as
 in the <code>@examples</code> below), and labels the x-axis "Amino acid position"
 instead.</p></dd>
@@ -164,13 +168,20 @@ D523-D534. <a href="https://doi.org/10.1093/nar/gkae997" class="external-link">d
 <span class="r-in"><span><span class="fu">plot_lollipop</span><span class="op">(</span><span class="va">variants</span>, gene <span class="op">=</span> <span class="st">"TP53"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_lollipop-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># With domain annotation</span></span></span>
+<span class="r-in"><span><span class="co"># With domain annotation: variants and domains in amino acid positions</span></span></span>
+<span class="r-in"><span><span class="va">tp53</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  gene        <span class="op">=</span> <span class="st">"TP53"</span>,</span></span>
+<span class="r-in"><span>  pos         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">175</span>, <span class="fl">213</span>, <span class="fl">248</span>, <span class="fl">273</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  consequence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"missense_variant"</span>, <span class="st">"stop_gained"</span>,</span></span>
+<span class="r-in"><span>                  <span class="st">"missense_variant"</span>, <span class="st">"missense_variant"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">tp53_domains</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  name  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Transactivation"</span>, <span class="st">"DNA-binding"</span>, <span class="st">"Tetramerization"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">102</span>, <span class="fl">323</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  end   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">67</span>, <span class="fl">292</span>, <span class="fl">356</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">plot_lollipop</span><span class="op">(</span><span class="va">variants</span>, gene <span class="op">=</span> <span class="st">"TP53"</span>, domains <span class="op">=</span> <span class="va">tp53_domains</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">plot_lollipop</span><span class="op">(</span><span class="va">tp53</span>, domains <span class="op">=</span> <span class="va">tp53_domains</span>, protein_length <span class="op">=</span> <span class="fl">393</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> No gene specified; using most-mutated gene: <span style="color: #0000BB;">"TP53"</span></span>
 <span class="r-plt img"><img src="plot_lollipop-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

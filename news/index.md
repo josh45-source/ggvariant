@@ -1,5 +1,95 @@
 # Changelog
 
+## ggvariant (development version)
+
+### New features
+
+- [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
+  gains INFO field expansion: `info_fields` takes the names of INFO
+  fields to add as columns, or `"all"`
+  ([\#2](https://github.com/josh45-source/ggvariant/issues/2), thanks to
+  M-Colley, [\#4](https://github.com/josh45-source/ggvariant/issues/4)).
+  Fields declared `Number=A` are split so that each row of a
+  multi-allelic site holds the value for its own allele.
+
+### Bug fixes
+
+These change the result of
+[`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
+on the files described. If you have used multi-allelic VCFs, VCFs
+without a `GT` field, or VEP output with a custom field order, please
+re-run your analysis.
+
+- [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
+  no longer attaches every allele of a multi-allelic site to every
+  sample with a non-reference genotype. Each sample now gets only the
+  alleles in its own genotype
+  ([\#5](https://github.com/josh45-source/ggvariant/issues/5)).
+- [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
+  now matches `ANN`/`CSQ` annotations to the ALT allele they describe,
+  and reads the subfield order from the header instead of assuming it.
+  bcftools `BCSQ` fields are no longer misread as `CSQ`, and empty gene
+  symbols become `NA`
+  ([\#6](https://github.com/josh45-source/ggvariant/issues/6)).
+- [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
+  no longer marks every sample as carrying a record that has no `GT`
+  field, as in Strelka somatic calls. Such records are kept once with
+  `sample = NA`, and a warning is given
+  ([\#7](https://github.com/josh45-source/ggvariant/issues/7)).
+- `read_vcf(samples = )` now errors on sample names that are not in the
+  file, instead of ignoring the filter.
+- [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
+  returns an empty `gvf` with a warning when no record passes the
+  filter, instead of failing with a base R error. Records with no ALT
+  allele are dropped, and symbolic alleles such as `<DEL>` are no longer
+  classified by the length of their name
+  ([\#8](https://github.com/josh45-source/ggvariant/issues/8)).
+
+#### Plots
+
+- `plot_lollipop(color_by = )` gives each category its own colour for
+  any column other than `"consequence"`, instead of drawing every dot
+  grey. On genomic positions, the x-axis now covers the variants instead
+  of starting at 0. Domains on a different scale from the variants are
+  left out with a warning
+  ([\#10](https://github.com/josh45-source/ggvariant/issues/10)).
+- [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md)
+  shows MAF `Frame_Shift_Del` and `Frame_Shift_Ins` as frameshifts
+  instead of `"Other"`. In all plots, compound terms such as
+  `missense_variant&splice_region_variant` use their first, most severe
+  term, and a missing consequence is shown as `"Unknown"`
+  ([\#11](https://github.com/josh45-source/ggvariant/issues/11)).
+- `plot_consequence_summary(position = "dodge")` draws one bar for
+  labels that merge, with the correct height
+  ([\#11](https://github.com/josh45-source/ggvariant/issues/11)).
+- `gv_palette("consequence")` gains colours for `splice_donor_variant`,
+  `splice_acceptor_variant`, `splice_region_variant` and `start_lost`
+  ([\#11](https://github.com/josh45-source/ggvariant/issues/11)).
+- [`plot_variant_spectrum()`](https://josh45-source.github.io/ggvariant/reference/plot_variant_spectrum.md)
+  excludes alleles that are not A, C, G or T, accepts lowercase bases,
+  and always shows all six classes
+  ([\#12](https://github.com/josh45-source/ggvariant/issues/12)).
+
+#### Data frames
+
+- Factor columns are now read by their labels. Before,
+  [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md)
+  could show the wrong consequence for a gene
+  ([\#12](https://github.com/josh45-source/ggvariant/issues/12)).
+- [`coerce_variants()`](https://josh45-source.github.io/ggvariant/reference/coerce_variants.md)
+  errors when a column that you name explicitly does not exist, instead
+  of ignoring it
+  ([\#12](https://github.com/josh45-source/ggvariant/issues/12)).
+- Unknown sample names in the plot functions give a clear error, or a
+  warning if other samples match. Variants with no sample are reported
+  when a per-sample plot leaves them out
+  ([\#12](https://github.com/josh45-source/ggvariant/issues/12)).
+- [`plot_lollipop()`](https://josh45-source.github.io/ggvariant/reference/plot_lollipop.md)
+  and
+  [`plot_tmb()`](https://josh45-source.github.io/ggvariant/reference/plot_tmb.md)
+  work with just their documented columns
+  ([\#12](https://github.com/josh45-source/ggvariant/issues/12)).
+
 ## ggvariant 0.2.0
 
 CRAN release: 2026-08-21

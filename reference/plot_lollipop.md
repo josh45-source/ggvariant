@@ -29,7 +29,7 @@ plot_lollipop(
   or
   [`coerce_variants()`](https://josh45-source.github.io/ggvariant/reference/coerce_variants.md),
   or any `data.frame` with columns `pos`, `consequence`, and optionally
-  `gene` and `sample`.
+  `gene`, `sample`, `ref` and `alt`.
 
 - gene:
 
@@ -39,7 +39,10 @@ plot_lollipop(
 - domains:
 
   A `data.frame` with columns `name`, `start`, `end` (amino acid
-  positions) for domain annotation. `NULL` (default) omits domains.
+  positions) for domain annotation. `NULL` (default) omits domains. They
+  must be on the same scale as `pos`: domains that lie entirely away
+  from the variants, such as amino acid domains on genomic positions,
+  are left out with a warning.
 
 - color_by:
 
@@ -48,17 +51,18 @@ plot_lollipop(
 
 - palette:
 
-  Named character vector of colours for each consequence/sample
-  category. `NULL` uses the built-in `ggvariant` palette.
+  Named character vector of colours for each category of `color_by`.
+  `NULL` uses the built-in consequence palette, or generates one colour
+  per category for any other column.
 
 - protein_length:
 
   Integer. Total length of the protein in amino acids, used to scale the
-  x-axis. If `NULL` (default), inferred from `max(pos)` and the x-axis
-  is labelled "Genomic position", since `pos` is assumed to be a raw
-  genomic coordinate. Supplying `protein_length` is taken as a signal
-  that `pos` has already been rescaled to protein coordinates (as in the
-  `@examples` below), and labels the x-axis "Amino acid position"
+  x-axis. If `NULL` (default), the x-axis covers the range of the
+  variants and is labelled "Genomic position", since `pos` is assumed to
+  be a raw genomic coordinate. Supplying `protein_length` is taken as a
+  signal that `pos` has already been rescaled to protein coordinates (as
+  in the `@examples` below), and labels the x-axis "Amino acid position"
   instead.
 
 - stack_dots:
@@ -123,12 +127,19 @@ plot_lollipop(variants)
 plot_lollipop(variants, gene = "TP53")
 
 
-# With domain annotation
+# With domain annotation: variants and domains in amino acid positions
+tp53 <- data.frame(
+  gene        = "TP53",
+  pos         = c(175, 213, 248, 273),
+  consequence = c("missense_variant", "stop_gained",
+                  "missense_variant", "missense_variant")
+)
 tp53_domains <- data.frame(
   name  = c("Transactivation", "DNA-binding", "Tetramerization"),
   start = c(1, 102, 323),
   end   = c(67, 292, 356)
 )
-plot_lollipop(variants, gene = "TP53", domains = tp53_domains)
+plot_lollipop(tp53, domains = tp53_domains, protein_length = 393)
+#> No gene specified; using most-mutated gene: "TP53"
 
 ```

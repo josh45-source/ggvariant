@@ -44,8 +44,8 @@ coerce_variants(
 - consequence:
 
   Column name containing variant consequence annotation, e.g.
-  `"Missense_Mutation"`. If `NULL`, consequence is inferred from REF/ALT
-  lengths.
+  `"Missense_Mutation"`. If `NULL`, or if there is no `"consequence"`
+  column, consequence is inferred from REF/ALT lengths.
 
 - gene:
 
@@ -58,6 +58,11 @@ coerce_variants(
 ## Value
 
 A `gvf` object.
+
+## Details
+
+The default `consequence`, `gene` and `sample` columns are optional. A
+name that you give explicitly must exist in `x`.
 
 ## See also
 

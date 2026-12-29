@@ -109,7 +109,7 @@ automatically.</p>
 <code class="sourceCode R"><span><span class="va">vcf_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"example.vcf"</span>, package <span class="op">=</span> <span class="st">"ggvariant"</span><span class="op">)</span></span>
 <span><span class="va">variants</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_vcf.html">read_vcf</a></span><span class="op">(</span><span class="va">vcf_file</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span> <span style="color: #B2B2B2;">[22ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span> <span style="color: #B2B2B2;">[19ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Loaded 19 variant records across 7 chromosomes.</span></span>
 <span></span>
@@ -117,11 +117,11 @@ automatically.</p>
 <span><span class="co">#&gt; &lt;gvf: 6 variants, 1 sample, 3 chromosomes, 4 genes&gt;</span></span>
 <span><span class="co">#&gt;   chrom      pos ref alt qual filter        consequence  gene   sample</span></span>
 <span><span class="co">#&gt; 1 chr17  7577120   C   T  250   PASS   missense_variant  TP53 TUMOR_S1</span></span>
-<span><span class="co">#&gt; 3 chr17  7578210   G   T   95   PASS        stop_gained  TP53 TUMOR_S1</span></span>
-<span><span class="co">#&gt; 4 chr17  7579472   A   G  310   PASS synonymous_variant  TP53 TUMOR_S1</span></span>
-<span><span class="co">#&gt; 6 chr13 32914437   G   A  175   PASS frameshift_variant BRCA2 TUMOR_S1</span></span>
-<span><span class="co">#&gt; 7 chr17 41244000  AT   A  310   PASS frameshift_variant BRCA1 TUMOR_S1</span></span>
-<span><span class="co">#&gt; 9  chr7 55242465   C   A   90   PASS synonymous_variant  EGFR TUMOR_S1</span></span></code></pre></div>
+<span><span class="co">#&gt; 2 chr17  7578210   G   T   95   PASS        stop_gained  TP53 TUMOR_S1</span></span>
+<span><span class="co">#&gt; 3 chr17  7579472   A   G  310   PASS synonymous_variant  TP53 TUMOR_S1</span></span>
+<span><span class="co">#&gt; 4 chr13 32914437   G   A  175   PASS frameshift_variant BRCA2 TUMOR_S1</span></span>
+<span><span class="co">#&gt; 5 chr17 41244000  AT   A  310   PASS frameshift_variant BRCA1 TUMOR_S1</span></span>
+<span><span class="co">#&gt; 6  chr7 55242465   C   A   90   PASS synonymous_variant  EGFR TUMOR_S1</span></span></code></pre></div>
 <p>The result is a plain data frame with one row per variant per sample,
 with columns for chromosome, position, alleles, consequence, gene, and
 sample name. Because it is a standard data frame, you can filter,
@@ -192,11 +192,7 @@ coordinates):</p>
 <p>To see which sample each variant comes from instead of its
 consequence, change <code>color_by</code>:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_lollipop.html">plot_lollipop</a></span><span class="op">(</span><span class="va">variants</span>, gene <span class="op">=</span> <span class="st">"TP53"</span>, color_by <span class="op">=</span> <span class="st">"sample"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: No shared levels found between `names(values)` of the manual scale and the</span></span>
-<span><span class="co">#&gt; data's <span style="color: #00BB00;">colour</span> values.</span></span>
-<span><span class="co">#&gt; No shared levels found between `names(values)` of the manual scale and the</span></span>
-<span><span class="co">#&gt; data's <span style="color: #00BB00;">colour</span> values.</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_lollipop.html">plot_lollipop</a></span><span class="op">(</span><span class="va">variants</span>, gene <span class="op">=</span> <span class="st">"TP53"</span>, color_by <span class="op">=</span> <span class="st">"sample"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ggvariant_files/figure-html/lollipop-sample-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level3">
@@ -300,24 +296,28 @@ HTML file and send it.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># See the consequence colour palette</span></span>
 <span><span class="fu"><a href="../reference/gv_palette.html">gv_palette</a></span><span class="op">(</span><span class="st">"consequence"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     missense_variant             missense    Missense_Mutation </span></span>
-<span><span class="co">#&gt;            "#FD8D3C"            "#FD8D3C"            "#FD8D3C" </span></span>
-<span><span class="co">#&gt;   synonymous_variant           synonymous               Silent </span></span>
-<span><span class="co">#&gt;            "#74C476"            "#74C476"            "#74C476" </span></span>
-<span><span class="co">#&gt;   frameshift_variant  frameshift_deletion frameshift_insertion </span></span>
-<span><span class="co">#&gt;            "#E31A1C"            "#E31A1C"            "#FC4E2A" </span></span>
-<span><span class="co">#&gt;          stop_gained    Nonsense_Mutation            stop_lost </span></span>
-<span><span class="co">#&gt;            "#800026"            "#800026"            "#BD0026" </span></span>
-<span><span class="co">#&gt;  splice_site_variant          Splice_Site    inframe_insertion </span></span>
-<span><span class="co">#&gt;            "#9E9AC8"            "#9E9AC8"            "#6BAED6" </span></span>
-<span><span class="co">#&gt;     inframe_deletion         In_Frame_Del         In_Frame_Ins </span></span>
-<span><span class="co">#&gt;            "#2171B5"            "#2171B5"            "#6BAED6" </span></span>
-<span><span class="co">#&gt;  5_prime_UTR_variant  3_prime_UTR_variant       intron_variant </span></span>
-<span><span class="co">#&gt;            "#BCBDDC"            "#DADAEB"            "#D9D9D9" </span></span>
-<span><span class="co">#&gt;                  SNV             deletion            insertion </span></span>
-<span><span class="co">#&gt;            "#BDBDBD"            "#41AB5D"            "#A1D99B" </span></span>
-<span><span class="co">#&gt;                  MNV                Other </span></span>
-<span><span class="co">#&gt;            "#F768A1"            "#7F7F7F"</span></span>
+<span><span class="co">#&gt;        missense_variant                missense       Missense_Mutation </span></span>
+<span><span class="co">#&gt;               "#FD8D3C"               "#FD8D3C"               "#FD8D3C" </span></span>
+<span><span class="co">#&gt;      synonymous_variant              synonymous                  Silent </span></span>
+<span><span class="co">#&gt;               "#74C476"               "#74C476"               "#74C476" </span></span>
+<span><span class="co">#&gt;      frameshift_variant     frameshift_deletion    frameshift_insertion </span></span>
+<span><span class="co">#&gt;               "#E31A1C"               "#E31A1C"               "#FC4E2A" </span></span>
+<span><span class="co">#&gt;             stop_gained       Nonsense_Mutation               stop_lost </span></span>
+<span><span class="co">#&gt;               "#800026"               "#800026"               "#BD0026" </span></span>
+<span><span class="co">#&gt;              start_lost    splice_donor_variant splice_acceptor_variant </span></span>
+<span><span class="co">#&gt;               "#CE1256"               "#54278F"               "#756BB1" </span></span>
+<span><span class="co">#&gt;   splice_region_variant     splice_site_variant             Splice_Site </span></span>
+<span><span class="co">#&gt;               "#CBC9E2"               "#9E9AC8"               "#9E9AC8" </span></span>
+<span><span class="co">#&gt;       inframe_insertion        inframe_deletion            In_Frame_Del </span></span>
+<span><span class="co">#&gt;               "#6BAED6"               "#2171B5"               "#2171B5" </span></span>
+<span><span class="co">#&gt;            In_Frame_Ins     5_prime_UTR_variant     3_prime_UTR_variant </span></span>
+<span><span class="co">#&gt;               "#6BAED6"               "#BCBDDC"               "#DADAEB" </span></span>
+<span><span class="co">#&gt;          intron_variant                     SNV                deletion </span></span>
+<span><span class="co">#&gt;               "#D9D9D9"               "#BDBDBD"               "#41AB5D" </span></span>
+<span><span class="co">#&gt;               insertion                     MNV                   Other </span></span>
+<span><span class="co">#&gt;               "#A1D99B"               "#F768A1"               "#7F7F7F" </span></span>
+<span><span class="co">#&gt;                 Unknown </span></span>
+<span><span class="co">#&gt;               "#C7C7C7"</span></span>
 <span></span>
 <span><span class="co"># See the COSMIC SBS spectrum palette</span></span>
 <span><span class="fu"><a href="../reference/gv_palette.html">gv_palette</a></span><span class="op">(</span><span class="st">"spectrum"</span><span class="op">)</span></span>
