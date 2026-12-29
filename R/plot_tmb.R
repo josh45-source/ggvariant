@@ -13,7 +13,7 @@
 #' @param variants A `gvf` object from [read_vcf()] or [coerce_variants()],
 #'   or any `data.frame` with a `sample` column and one row per mutation.
 #' @param samples Character vector of sample names to include. `NULL`
-#'   (default) uses every sample present in `variants`.
+#'   (default) uses every sample present in `variants` or `cohort`.
 #' @param mb_size Numeric. Size, in megabases, of the sequenced region used
 #'   to normalise mutation counts into mutations/Mb. `NULL` (default) plots
 #'   raw mutation counts instead.
@@ -23,6 +23,9 @@
 #' @param palette Single hex colour string for the bars. `NULL` uses a
 #'   built-in default.
 #' @param interactive Logical. Returns a `plotly` object if `TRUE`.
+#' @param cohort Character vector naming every sample in the cohort, including
+#'   those with no variants, which cannot be known from `variants` alone.
+#'   `NULL` (default) shows only samples that have at least one variant.
 #'
 #' @return A `ggplot` object (or a `plotly` object when `interactive = TRUE`).
 #'
@@ -35,6 +38,9 @@
 #'
 #' # Normalised to mutations/Mb for a 38 Mb exome
 #' plot_tmb(variants, mb_size = 38)
+#'
+#' # Include a sample in which no variant was found
+#' plot_tmb(variants, cohort = c("TUMOR_S1", "TUMOR_S2", "TUMOR_S3"))
 #'
 #' # Aligned to a specific sample order, e.g. from plot_oncoprint()
 #' plot_tmb(variants, sample_order = c("TUMOR_S1", "TUMOR_S2"))
@@ -53,9 +59,11 @@ plot_tmb <- function(variants,
                      mb_size      = NULL,
                      sample_order = NULL,
                      palette      = NULL,
-                     interactive  = FALSE) {
+                     interactive  = FALSE,
+                     cohort       = NULL) {
 
-  tmb <- .compute_tmb(variants, samples = samples, mb_size = mb_size)
+  tmb <- .compute_tmb(variants, samples = samples, mb_size = mb_size,
+                      cohort = cohort)
 
   if (!is.null(sample_order)) {
     missing <- setdiff(sample_order, tmb$sample)
@@ -96,25 +104,27 @@ plot_tmb <- function(variants,
 
 # ── Internal helpers ──────────────────────────────────────────────────────────
 
-.compute_tmb <- function(variants, samples = NULL, mb_size = NULL) {
+.compute_tmb <- function(variants, samples = NULL, mb_size = NULL,
+                         cohort = NULL) {
   variants <- .prepare_variants(variants, required = character())
   if (!"sample" %in% colnames(variants))
     cli::cli_abort("{.arg variants} must have a {.val sample} column.")
 
   variants <- .drop_unassigned(variants)
+  all_samples <- .all_samples(variants$sample, cohort)
   if (!is.null(samples)) {
-    unknown <- setdiff(samples, variants$sample)
-    variants <- variants[variants$sample %in% samples, , drop = FALSE]
-    if (nrow(variants) > 0) .warn_unknown_samples(unknown)
+    unknown     <- setdiff(samples, all_samples)
+    all_samples <- intersect(all_samples, samples)
+    if (length(all_samples) > 0) .warn_unknown_samples(unknown)
   }
-  if (nrow(variants) == 0)
+  if (length(all_samples) == 0)
     cli::cli_abort("No mutations remaining after filtering.")
 
-  counts <- as.data.frame(table(sample = variants$sample),
-                           stringsAsFactors = FALSE)
-  colnames(counts) <- c("sample", "n")
-  counts$sample <- as.character(counts$sample)
-  counts <- counts[counts$n > 0, , drop = FALSE]
+  counts <- data.frame(
+    sample = all_samples,
+    n      = tabulate(match(variants$sample, all_samples), length(all_samples)),
+    stringsAsFactors = FALSE
+  )
 
   if (!is.null(mb_size)) {
     if (!is.numeric(mb_size) || length(mb_size) != 1L || mb_size <= 0)

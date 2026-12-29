@@ -230,7 +230,14 @@ region as `mb_size` to show mutations per megabase:
 plot_tmb(variants, mb_size = 38)
 ```
 
-Both plots only show samples that have at least one variant.
+Both plots only know about samples that have at least one variant. If your cohort
+includes samples without any, name all of its samples in `cohort` so that they
+are shown as well:
+
+```{r tmb-cohort}
+plot_tmb(variants, mb_size = 38,
+         cohort = c("TUMOR_S1", "TUMOR_S2", "TUMOR_S3"))
+```
 
 ## Interactive plots
 

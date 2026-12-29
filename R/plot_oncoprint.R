@@ -35,7 +35,7 @@
 #'   `top_n`. Mutually exclusive with `top_n`. Genes not present in
 #'   `variants` are shown as fully unaltered rows.
 #' @param samples Character vector of sample names to include as columns.
-#'   `NULL` (default) uses every sample present in `variants`.
+#'   `NULL` (default) uses every sample present in `variants` or `cohort`.
 #' @param annotation Optional `data.frame` of sample-level metadata drawn as
 #'   annotation tracks below the mutation matrix. Must contain a `sample`
 #'   column matching sample identifiers in `variants`, plus one or more
@@ -52,6 +52,9 @@
 #'   other consequence term is shown under `"Other"`, and a missing one under
 #'   `"Unknown"`, rather than being dropped.
 #' @param interactive Logical. Returns a `plotly` object if `TRUE`.
+#' @param cohort Character vector naming every sample in the cohort, including
+#'   those with no variants, which cannot be known from `variants` alone.
+#'   `NULL` (default) shows only samples that have at least one variant.
 #'
 #' @return A `ggplot` object (or a `plotly` object when `interactive = TRUE`).
 #'
@@ -71,6 +74,10 @@
 #'   stage  = c("III", "IV")
 #' )
 #' plot_oncoprint(variants, top_n = 5, annotation = clinical)
+#'
+#' # Include a sample in which no variant was found
+#' plot_oncoprint(variants, top_n = 5,
+#'                cohort = c("TUMOR_S1", "TUMOR_S2", "TUMOR_S3"))
 #'
 #' @references
 #' Gao J, Aksoy BA, Dogrusoz U, et al. (2013). Integrative analysis of
@@ -98,7 +105,8 @@ plot_oncoprint <- function(variants,
                            samples     = NULL,
                            annotation  = NULL,
                            palette     = NULL,
-                           interactive = FALSE) {
+                           interactive = FALSE,
+                           cohort      = NULL) {
 
   if (!is.null(top_n) && !is.null(genes))
     cli::cli_abort("Specify only one of {.arg top_n} or {.arg genes}, not both.")
@@ -115,7 +123,7 @@ plot_oncoprint <- function(variants,
   variants <- .drop_unassigned(variants)
   variants <- variants[!is.na(variants$gene), , drop = FALSE]
 
-  all_samples <- sort(unique(variants$sample))
+  all_samples <- .all_samples(variants$sample, cohort)
   sample_universe <- if (!is.null(samples)) intersect(samples, all_samples) else
     all_samples
   if (length(sample_universe) == 0)
@@ -152,7 +160,8 @@ plot_oncoprint <- function(variants,
     ggplot2::geom_tile(colour = "white", linewidth = 0.5) +
     ggplot2::scale_fill_manual(
       values = pal, name = "Consequence",
-      na.value = "grey92", na.translate = FALSE
+      # Unaltered cells get the background colour but no legend entry
+      na.value = "grey92", breaks = function(x) x[!is.na(x)]
     )
 
   ann_tracks <- character(0)

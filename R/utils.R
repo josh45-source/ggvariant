@@ -283,6 +283,21 @@ theme_ggvariant <- function(base_size = 12, base_family = "") {
     cli::cli_warn("Sample{?s} not found in {.arg variants}: {.val {unknown}}.")
 }
 
+# Every sample to show: those with variants plus any others in the cohort.
+.all_samples <- function(with_variants, cohort = NULL) {
+  with_variants <- unique(with_variants)
+  if (is.null(cohort)) return(sort(with_variants))
+  cohort  <- unique(as.character(cohort[!is.na(cohort)]))
+  outside <- setdiff(with_variants, cohort)
+  if (length(outside))
+    cli::cli_warn(c(
+      "Sample{?s} with variants but not in {.arg cohort}: {.val {outside}}.",
+      "i" = "{cli::qty(length(outside))}{?It is/They are} still shown. Check \\
+             that the names match."
+    ))
+  sort(union(with_variants, cohort))
+}
+
 # Per-sample plots cannot place variants whose sample is unknown (e.g. records
 # without genotypes).
 .drop_unassigned <- function(x) {
