@@ -65,7 +65,8 @@ produce identical output.</p>
 <span>  samples <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  annotation <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  palette <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  interactive <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  interactive <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  cohort <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">plot_waterfall</span><span class="op">(</span></span>
@@ -75,7 +76,8 @@ produce identical output.</p>
 <span>  samples <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  annotation <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  palette <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  interactive <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  interactive <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  cohort <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -101,7 +103,7 @@ Mutually exclusive with <code>genes</code>; if both are <code>NULL</code>, defau
 
 <dt id="arg-samples">samples<a class="anchor" aria-label="anchor" href="#arg-samples"></a></dt>
 <dd><p>Character vector of sample names to include as columns.
-<code>NULL</code> (default) uses every sample present in <code>variants</code>.</p></dd>
+<code>NULL</code> (default) uses every sample present in <code>variants</code> or <code>cohort</code>.</p></dd>
 
 
 <dt id="arg-annotation">annotation<a class="anchor" aria-label="anchor" href="#arg-annotation"></a></dt>
@@ -127,6 +129,12 @@ other consequence term is shown under <code>"Other"</code>, and a missing one un
 
 <dt id="arg-interactive">interactive<a class="anchor" aria-label="anchor" href="#arg-interactive"></a></dt>
 <dd><p>Logical. Returns a <code>plotly</code> object if <code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-cohort">cohort<a class="anchor" aria-label="anchor" href="#arg-cohort"></a></dt>
+<dd><p>Character vector naming every sample in the cohort, including
+those with no variants, which cannot be known from <code>variants</code> alone.
+<code>NULL</code> (default) shows only samples that have at least one variant.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -183,7 +191,7 @@ efficient and comprehensive analysis of somatic variants in cancer.
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">vcf_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"example.vcf"</span>, package <span class="op">=</span> <span class="st">"ggvariant"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">variants</span> <span class="op">&lt;-</span> <span class="fu"><a href="read_vcf.html">read_vcf</a></span><span class="op">(</span><span class="va">vcf_file</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span> <span style="color: #B2B2B2;">[10ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading VCF: <span style="color: #0000BB;">example.vcf</span> <span style="color: #B2B2B2;">[8ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Loaded 19 variant records across 7 chromosomes.</span>
 <span class="r-in"><span></span></span>
@@ -202,6 +210,11 @@ efficient and comprehensive analysis of somatic variants in cancer.
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">plot_oncoprint</span><span class="op">(</span><span class="va">variants</span>, top_n <span class="op">=</span> <span class="fl">5</span>, annotation <span class="op">=</span> <span class="va">clinical</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_oncoprint-3.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Include a sample in which no variant was found</span></span></span>
+<span class="r-in"><span><span class="fu">plot_oncoprint</span><span class="op">(</span><span class="va">variants</span>, top_n <span class="op">=</span> <span class="fl">5</span>,</span></span>
+<span class="r-in"><span>               cohort <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TUMOR_S1"</span>, <span class="st">"TUMOR_S2"</span>, <span class="st">"TUMOR_S3"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_oncoprint-4.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

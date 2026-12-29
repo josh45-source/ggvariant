@@ -12,7 +12,8 @@ plot_tmb(
   mb_size = NULL,
   sample_order = NULL,
   palette = NULL,
-  interactive = FALSE
+  interactive = FALSE,
+  cohort = NULL
 )
 ```
 
@@ -29,7 +30,7 @@ plot_tmb(
 - samples:
 
   Character vector of sample names to include. `NULL` (default) uses
-  every sample present in `variants`.
+  every sample present in `variants` or `cohort`.
 
 - mb_size:
 
@@ -52,6 +53,12 @@ plot_tmb(
 - interactive:
 
   Logical. Returns a `plotly` object if `TRUE`.
+
+- cohort:
+
+  Character vector naming every sample in the cohort, including those
+  with no variants, which cannot be known from `variants` alone. `NULL`
+  (default) shows only samples that have at least one variant.
 
 ## Value
 
@@ -91,7 +98,7 @@ Other ggvariant plots:
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [10ms]
+#> ✔ Reading VCF: example.vcf [8ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 
@@ -101,6 +108,10 @@ plot_tmb(variants)
 
 # Normalised to mutations/Mb for a 38 Mb exome
 plot_tmb(variants, mb_size = 38)
+
+
+# Include a sample in which no variant was found
+plot_tmb(variants, cohort = c("TUMOR_S1", "TUMOR_S2", "TUMOR_S3"))
 
 
 # Aligned to a specific sample order, e.g. from plot_oncoprint()

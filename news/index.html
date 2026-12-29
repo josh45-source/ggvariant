@@ -45,6 +45,10 @@
 <h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
 <ul><li>
 <code><a href="../reference/read_vcf.html">read_vcf()</a></code> gains INFO field expansion: <code>info_fields</code> takes the names of INFO fields to add as columns, or <code>"all"</code> (<a href="https://github.com/josh45-source/ggvariant/issues/2" class="external-link">#2</a>, thanks to M-Colley, <a href="https://github.com/josh45-source/ggvariant/issues/4" class="external-link">#4</a>). Fields declared <code>Number=A</code> are split so that each row of a multi-allelic site holds the value for its own allele.</li>
+<li>
+<code><a href="../reference/plot_oncoprint.html">plot_oncoprint()</a></code> and <code><a href="../reference/plot_tmb.html">plot_tmb()</a></code> gain a <code>cohort</code> argument that names every sample in the cohort, so that samples with no variants are shown too (<a href="https://github.com/josh45-source/ggvariant/issues/15" class="external-link">#15</a>).</li>
+<li>
+<code><a href="../reference/plot_oncoprint.html">plot_oncoprint()</a></code> draws unaltered cells in light grey instead of leaving them blank (<a href="https://github.com/josh45-source/ggvariant/issues/15" class="external-link">#15</a>).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>

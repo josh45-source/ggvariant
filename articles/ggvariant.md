@@ -42,7 +42,7 @@ with two tumour samples.
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants  <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [29ms]
+#> ✔ Reading VCF: example.vcf [20ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 
@@ -276,7 +276,17 @@ plot_tmb(variants, mb_size = 38)
 
 ![](ggvariant_files/figure-html/tmb-1.png)
 
-Both plots only show samples that have at least one variant.
+Both plots only know about samples that have at least one variant. If
+your cohort includes samples without any, name all of its samples in
+`cohort` so that they are shown as well:
+
+``` r
+
+plot_tmb(variants, mb_size = 38,
+         cohort = c("TUMOR_S1", "TUMOR_S2", "TUMOR_S3"))
+```
+
+![](ggvariant_files/figure-html/tmb-cohort-1.png)
 
 ## Interactive plots
 

@@ -11,6 +11,15 @@
   M-Colley, [\#4](https://github.com/josh45-source/ggvariant/issues/4)).
   Fields declared `Number=A` are split so that each row of a
   multi-allelic site holds the value for its own allele.
+- [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md)
+  and
+  [`plot_tmb()`](https://josh45-source.github.io/ggvariant/reference/plot_tmb.md)
+  gain a `cohort` argument that names every sample in the cohort, so
+  that samples with no variants are shown too
+  ([\#15](https://github.com/josh45-source/ggvariant/issues/15)).
+- [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md)
+  draws unaltered cells in light grey instead of leaving them blank
+  ([\#15](https://github.com/josh45-source/ggvariant/issues/15)).
 
 ### Bug fixes
 
