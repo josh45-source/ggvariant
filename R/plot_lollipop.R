@@ -169,9 +169,11 @@ plot_lollipop <- function(variants,
     ) +
     ggplot2::scale_y_continuous(breaks = NULL) +
     ggplot2::labs(
-      title = plot_title,
-      x     = x_lab,
-      y     = NULL
+      title  = plot_title,
+      x      = x_lab,
+      y      = NULL,
+      # Keeps the legend title when the user replaces the colour scale
+      colour = .label_case(color_by)
     ) +
     .ggvariant_theme()
 

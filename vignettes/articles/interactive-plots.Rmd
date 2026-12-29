@@ -32,7 +32,7 @@ variants <- read_vcf(vcf_file)
 
 ## Interactive lollipop plot
 
-Hovering over a point shows the position, amino-acid change, consequence,
+Hovering over a point shows the gene, position, base change, consequence,
 and sample.
 
 ```{r lollipop-interactive, eval = has_plotly}

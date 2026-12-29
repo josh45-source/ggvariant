@@ -60,8 +60,9 @@ the same tidy format instead.
 
 - **Reading and coercing variants** — `read_vcf()` parses VCF v4.x
   files, including gzipped and multi-sample files, and extracts SnpEff
-  (`ANN`) or VEP (`CSQ`) annotations automatically. `coerce_variants()`
-  remaps an existing data frame’s columns onto the same format.
+  (`ANN`) or VEP (`CSQ`) annotations automatically. Other INFO fields
+  can be added as columns with `info_fields`. `coerce_variants()` remaps
+  an existing data frame’s columns onto the same format.
 - **Plots** — `plot_lollipop()`, `plot_consequence_summary()`,
   `plot_variant_spectrum()`, `plot_oncoprint()` (also
   `plot_waterfall()`, an alias for the same function), and `plot_tmb()`.
@@ -111,32 +112,16 @@ plot_lollipop(variants, gene = "KRAS") +
 
 <img src="man/figures/README-customise-1.png" alt="" width="100%" />
 
-## Package structure
-
-    ggvariant/
-    ├── R/
-    │   ├── ggvariant-package.R       # Package documentation
-    │   ├── read_vcf.R                # read_vcf() and coerce_variants()
-    │   ├── plot_lollipop.R           # plot_lollipop()
-    │   ├── plot_functions.R          # plot_consequence_summary(), plot_variant_spectrum()
-    │   └── utils.R                   # Theme, palettes, shared helpers
-    ├── tests/
-    │   └── testthat/
-    │       └── test-core.R           # Unit tests
-    ├── inst/
-    │   └── extdata/
-    │       └── example.vcf           # Bundled example VCF
-    ├── DESCRIPTION
-    └── NAMESPACE
-
 ## Roadmap
 
-- [ ] `plot_oncoprint()` — sample × gene mutation matrix
+Planned work is tracked in the
+[issues](https://github.com/josh45-source/ggvariant/issues) and
+[milestones](https://github.com/josh45-source/ggvariant/milestones).
+Ideas on the list:
+
+- [ ] 96-class trinucleotide context spectrum, with `BSgenome` support
+- [ ] `plot_rainfall()` — kataegis / mutation density along the genome
 - [ ] `plot_copy_number()` — CNV segment visualisation
-- [ ] `plot_rainfall()` — kataegis / mutation density along genome
-- [ ] `plot_tmb()` — tumour mutation burden comparison across cohorts
-- [ ] BSgenome integration for automatic trinucleotide context
-  extraction
 - [ ] Shiny module for non-coding users
 
 ## Contributing
@@ -155,8 +140,10 @@ MIT
 
 ## Citation
 
-If you use `ggvariant` in your research, please cite:
+If you use `ggvariant` in your research, please cite it. Run
+`citation("ggvariant")` for the reference to your installed version, or
+use:
 
-Ayo, J. J. (2026). *ggvariant: Tidy, ggplot2-native visualization for 
-genomic variants* (R package version 0.1.0). CRAN. 
-https://doi.org/10.32614/CRAN.package.ggvariant
+> Ayo, J. J. (2026). *ggvariant: Tidy, ggplot2-native visualization for
+> genomic variants*. R package.
+> <https://doi.org/10.32614/CRAN.package.ggvariant>
