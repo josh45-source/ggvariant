@@ -44,6 +44,8 @@ ggplot2-native plotting functions, one per visualisation type.
   : Oncoprint / waterfall plot of variants across samples
 - [`plot_tmb()`](https://josh45-source.github.io/ggvariant/reference/plot_tmb.md)
   : Tumour mutational burden bar chart
+- [`plot_rainfall()`](https://josh45-source.github.io/ggvariant/reference/plot_rainfall.md)
+  : Rainfall plot of the distance between neighbouring mutations
 
 ## Palettes and themes
 

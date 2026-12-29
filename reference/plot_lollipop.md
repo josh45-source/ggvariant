@@ -30,8 +30,7 @@ plot_lollipop(
   or
   [`coerce_variants()`](https://josh45-source.github.io/ggvariant/reference/coerce_variants.md),
   or any `data.frame` with columns `pos`, `consequence`, and optionally
-  `gene`, `sample`, `ref` and `alt`. `position = "protein"` needs a
-  `protein_pos` column instead of `pos`.
+  `gene`, `sample`, `ref` and `alt`.
 
 - gene:
 
@@ -84,10 +83,12 @@ plot_lollipop(
   What to draw along the x-axis: `"genomic"` (default) uses the `pos`
   column, `"protein"` the amino acid positions in `protein_pos`, which
   [`read_vcf()`](https://josh45-source.github.io/ggvariant/reference/read_vcf.md)
-  takes from the annotation. Variants with no protein position, such as
-  intronic ones, are then left out with a message. A warning is given if
-  the positions come from more than one `transcript`, because their
-  numbering can differ.
+  and
+  [`read_maf()`](https://josh45-source.github.io/ggvariant/reference/read_maf.md)
+  take from the file (`pos` is then not needed). Variants with no
+  protein position, such as intronic ones, are then left out with a
+  message. A warning is given if the positions come from more than one
+  `transcript`, because their numbering can differ.
 
 ## Value
 
@@ -115,6 +116,7 @@ D523-D534.
 Other ggvariant plots:
 [`plot_consequence_summary()`](https://josh45-source.github.io/ggvariant/reference/plot_consequence_summary.md),
 [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md),
+[`plot_rainfall()`](https://josh45-source.github.io/ggvariant/reference/plot_rainfall.md),
 [`plot_tmb()`](https://josh45-source.github.io/ggvariant/reference/plot_tmb.md),
 [`plot_variant_spectrum()`](https://josh45-source.github.io/ggvariant/reference/plot_variant_spectrum.md)
 

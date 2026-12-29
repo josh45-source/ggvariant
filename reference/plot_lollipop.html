@@ -73,8 +73,7 @@ annotations when domain boundaries are supplied.</p>
 <dl><dt id="arg-variants">variants<a class="anchor" aria-label="anchor" href="#arg-variants"></a></dt>
 <dd><p>A <code>gvf</code> object from <code><a href="read_vcf.html">read_vcf()</a></code> or <code><a href="coerce_variants.html">coerce_variants()</a></code>,
 or any <code>data.frame</code> with columns <code>pos</code>, <code>consequence</code>, and optionally
-<code>gene</code>, <code>sample</code>, <code>ref</code> and <code>alt</code>. <code>position = "protein"</code> needs a
-<code>protein_pos</code> column instead of <code>pos</code>.</p></dd>
+<code>gene</code>, <code>sample</code>, <code>ref</code> and <code>alt</code>.</p></dd>
 
 
 <dt id="arg-gene">gene<a class="anchor" aria-label="anchor" href="#arg-gene"></a></dt>
@@ -126,7 +125,8 @@ are stacked vertically (beeswarm-style) rather than overlapping.</p></dd>
 <dt id="arg-position">position<a class="anchor" aria-label="anchor" href="#arg-position"></a></dt>
 <dd><p>What to draw along the x-axis: <code>"genomic"</code> (default) uses
 the <code>pos</code> column, <code>"protein"</code> the amino acid positions in <code>protein_pos</code>,
-which <code><a href="read_vcf.html">read_vcf()</a></code> takes from the annotation. Variants with no protein
+which <code><a href="read_vcf.html">read_vcf()</a></code> and <code><a href="read_maf.html">read_maf()</a></code> take from the file (<code>pos</code> is then not
+needed). Variants with no protein
 position, such as intronic ones, are then left out with a message.
 A warning is given if the positions come from more than one <code>transcript</code>,
 because their numbering can differ.</p></dd>
@@ -155,6 +155,7 @@ D523-D534. <a href="https://doi.org/10.1093/nar/gkae997" class="external-link">d
 <p>Other ggvariant plots:
 <code><a href="plot_consequence_summary.html">plot_consequence_summary()</a></code>,
 <code><a href="plot_oncoprint.html">plot_oncoprint()</a></code>,
+<code><a href="plot_rainfall.html">plot_rainfall()</a></code>,
 <code><a href="plot_tmb.html">plot_tmb()</a></code>,
 <code><a href="plot_variant_spectrum.html">plot_variant_spectrum()</a></code></p></div>
     </div>

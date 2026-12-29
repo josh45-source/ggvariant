@@ -111,6 +111,7 @@ Other ggvariant plots:
 [`plot_consequence_summary()`](https://josh45-source.github.io/ggvariant/reference/plot_consequence_summary.md),
 [`plot_lollipop()`](https://josh45-source.github.io/ggvariant/reference/plot_lollipop.md),
 [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md),
+[`plot_rainfall()`](https://josh45-source.github.io/ggvariant/reference/plot_rainfall.md),
 [`plot_tmb()`](https://josh45-source.github.io/ggvariant/reference/plot_tmb.md)
 
 ## Examples
@@ -119,7 +120,7 @@ Other ggvariant plots:
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [11ms]
+#> ✔ Reading VCF: example.vcf [10ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 

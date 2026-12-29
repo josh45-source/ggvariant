@@ -67,8 +67,10 @@ maps your column names onto the same tidy format instead.
   [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md)
   (also
   [`plot_waterfall()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md),
-  an alias for the same function), and
-  [`plot_tmb()`](https://josh45-source.github.io/ggvariant/reference/plot_tmb.md).
+  an alias for the same function),
+  [`plot_tmb()`](https://josh45-source.github.io/ggvariant/reference/plot_tmb.md)
+  and
+  [`plot_rainfall()`](https://josh45-source.github.io/ggvariant/reference/plot_rainfall.md).
 - **Palettes and themes** —
   [`gv_palette()`](https://josh45-source.github.io/ggvariant/reference/gv_palette.md)
   and
@@ -130,8 +132,6 @@ Planned work is tracked in the
 [issues](https://github.com/josh45-source/ggvariant/issues) and
 [milestones](https://github.com/josh45-source/ggvariant/milestones).
 Ideas on the list:
-
-`plot_rainfall()` — kataegis / mutation density along the genome
 
 `plot_copy_number()` — CNV segment visualisation
 

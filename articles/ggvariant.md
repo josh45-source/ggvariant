@@ -44,7 +44,7 @@ a small made-up example with two tumour samples.
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants  <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [26ms]
+#> ✔ Reading VCF: example.vcf [31ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 
@@ -330,6 +330,34 @@ plot_variant_spectrum(simulated, context = TRUE)
 
 ![](ggvariant_files/figure-html/spectrum-96-1.png)
 
+## Clusters of mutations
+
+[`plot_rainfall()`](https://josh45-source.github.io/ggvariant/reference/plot_rainfall.md)
+shows how far each mutation of one sample is from the previous one. Most
+lie far apart, so a group of low points marks a cluster of mutations,
+known as kataegis. Here is a simulated genome with such a cluster on
+chromosome 2:
+
+``` r
+
+set.seed(1)
+pos <- c(sample(1e8, 200), sample(1e8, 200), 4e7 + sample(5000, 40),
+         sample(1e8, 200))
+simulated_genome <- data.frame(
+  chrom = rep(c("chr1", "chr2", "chr3"), c(200, 240, 200)),
+  pos   = pos,
+  ref   = "C",
+  alt   = sample(c("A", "G", "T"), length(pos), replace = TRUE)
+)
+
+plot_rainfall(simulated_genome)
+```
+
+![](ggvariant_files/figure-html/rainfall-1.png)
+
+This works best for whole genomes. In an exome, mutations are close
+together simply because only small regions were sequenced.
+
 ## Comparing samples
 
 ### Oncoprint
@@ -453,6 +481,7 @@ ggplot(my_data, aes(x, y)) +
 | [`plot_variant_spectrum()`](https://josh45-source.github.io/ggvariant/reference/plot_variant_spectrum.md) | `gvf` | SBS spectrum `ggplot` |
 | [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md) / [`plot_waterfall()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md) | `gvf` | Gene-by-sample `ggplot` |
 | [`plot_tmb()`](https://josh45-source.github.io/ggvariant/reference/plot_tmb.md) | `gvf` | Per-sample burden `ggplot` |
+| [`plot_rainfall()`](https://josh45-source.github.io/ggvariant/reference/plot_rainfall.md) | `gvf` | Distance between mutations `ggplot` |
 | [`gv_palette()`](https://josh45-source.github.io/ggvariant/reference/gv_palette.md) | palette type | Colour vector |
 | [`theme_ggvariant()`](https://josh45-source.github.io/ggvariant/reference/theme_ggvariant.md) | — | `ggplot2` theme |
 

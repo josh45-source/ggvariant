@@ -41,6 +41,11 @@
   (`context = TRUE`) or from a reference genome such as a `BSgenome`
   (`genome =`)
   ([\#1](https://github.com/josh45-source/ggvariant/issues/1)).
+- New
+  [`plot_rainfall()`](https://josh45-source.github.io/ggvariant/reference/plot_rainfall.md)
+  shows the distance between neighbouring mutations of one sample along
+  the genome, which makes clusters (kataegis) visible
+  ([\#19](https://github.com/josh45-source/ggvariant/issues/19)).
 - [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md)
   draws unaltered cells in light grey instead of leaving them blank
   ([\#15](https://github.com/josh45-source/ggvariant/issues/15)).

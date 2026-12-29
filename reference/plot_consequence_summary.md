@@ -76,6 +76,7 @@ A `ggplot` object.
 Other ggvariant plots:
 [`plot_lollipop()`](https://josh45-source.github.io/ggvariant/reference/plot_lollipop.md),
 [`plot_oncoprint()`](https://josh45-source.github.io/ggvariant/reference/plot_oncoprint.md),
+[`plot_rainfall()`](https://josh45-source.github.io/ggvariant/reference/plot_rainfall.md),
 [`plot_tmb()`](https://josh45-source.github.io/ggvariant/reference/plot_tmb.md),
 [`plot_variant_spectrum()`](https://josh45-source.github.io/ggvariant/reference/plot_variant_spectrum.md)
 
