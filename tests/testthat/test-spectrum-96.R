@@ -99,10 +99,11 @@ test_that("an unusable genome is refused", {
   snv <- data.frame(chrom = "chr1", pos = 4, ref = "C", alt = "T")
   expect_error(plot_variant_spectrum(snv, genome = c("ACG", "TTT")), "must be a")
   expect_error(plot_variant_spectrum(snv[3:4], genome = genome), "position")
+  expect_error(plot_variant_spectrum(snv, genome = "no.such.genome"),
+               "not installed")
 })
 
-test_that("a BSgenome or DNAStringSet can be used", {
-  skip_if_not_installed("BSgenome")
+test_that("a Bioconductor sequence set can be used", {
   skip_if_not_installed("Biostrings")
   snvs <- data.frame(chrom = c("1", "2"), pos = c(4, 2), ref = "C", alt = "T")
   set  <- Biostrings::DNAStringSet(genome)

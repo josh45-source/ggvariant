@@ -106,21 +106,23 @@
   context
 }
 
-# A BSgenome (or the name of an installed one), or any named set of sequences.
+# A named set of sequences, such as a BSgenome. A single string is the name of an
+# installed genome package; those export the genome under their own name.
 .resolve_genome <- function(genome) {
-  by_name <- is.character(genome) && length(genome) == 1L && is.null(names(genome))
-  if (by_name || inherits(genome, "BSgenome")) {
-    if (!requireNamespace("BSgenome", quietly = TRUE))
+  if (is.character(genome) && length(genome) == 1L && is.null(names(genome))) {
+    if (!requireNamespace(genome, quietly = TRUE))
       cli::cli_abort(c(
-        "Package {.pkg BSgenome} is needed for this {.arg genome}.",
-        "i" = "Install it with {.code BiocManager::install(\"BSgenome\")}."
+        "Genome package {.pkg {genome}} is not installed.",
+        "i" = "Genome packages have names like \\
+               {.val BSgenome.Hsapiens.UCSC.hg38}, and are installed with \\
+               {.code BiocManager::install()}."
       ))
+    genome <- getExportedValue(genome, genome)
   }
-  if (by_name) return(BSgenome::getBSgenome(genome))
   if (is.null(names(genome)))
     cli::cli_abort(
-      "{.arg genome} must be a {.cls BSgenome}, the name of an installed one, \\
-       or a named set of sequences."
+      "{.arg genome} must be a {.cls BSgenome}, the name of an installed \\
+       genome package, or a named set of sequences."
     )
   genome
 }

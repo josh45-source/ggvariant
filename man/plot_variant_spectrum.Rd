@@ -27,7 +27,7 @@ bases on either side of the variant, giving the 96 classes used for
 mutational signatures. Default \code{FALSE}, which gives the 6 classes.}
 
 \item{genome}{Reference genome to take the neighbouring bases from. One of:
-a \code{BSgenome} object, the name of an installed one (such as
+a \code{BSgenome} object, the name of an installed genome package (such as
 \code{"BSgenome.Hsapiens.UCSC.hg38"}), or a named set of sequences, for example
 a FASTA file read with \code{Biostrings::readDNAStringSet()}. Setting it implies
 \code{context = TRUE}. \code{NULL} (default) uses the \code{context} column of \code{variants}.}

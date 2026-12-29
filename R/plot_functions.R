@@ -142,7 +142,7 @@ plot_consequence_summary <- function(variants,
 #'   bases on either side of the variant, giving the 96 classes used for
 #'   mutational signatures. Default `FALSE`, which gives the 6 classes.
 #' @param genome Reference genome to take the neighbouring bases from. One of:
-#'   a `BSgenome` object, the name of an installed one (such as
+#'   a `BSgenome` object, the name of an installed genome package (such as
 #'   `"BSgenome.Hsapiens.UCSC.hg38"`), or a named set of sequences, for example
 #'   a FASTA file read with `Biostrings::readDNAStringSet()`. Setting it implies
 #'   `context = TRUE`. `NULL` (default) uses the `context` column of `variants`.
