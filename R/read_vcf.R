@@ -7,13 +7,15 @@
 #'
 #' @param path Path to a `.vcf` or `.vcf.gz` file.
 #' @param samples Character vector of sample names to retain. `NULL` (default)
-#'   keeps all samples.
+#'   keeps all samples. Names that are not in the VCF header are an error.
 #' @param pass_only Logical. If `TRUE` (default), only variants with `FILTER`
 #'   equal to `"PASS"` or `"."` are retained.
 #' @param info_fields Character vector of INFO field IDs to expand into columns
 #'   of the returned `gvf` object, or `"all"` to expand all INFO fields present
 #'   in the file. `NULL` (default) adds no extra INFO columns (`ANN`/`CSQ`
-#'   annotations are still parsed into `gene` and `consequence`).
+#'   annotations are still parsed into `gene` and `consequence`). At
+#'   multi-allelic sites, fields declared `Number=A` in the header (such as
+#'   `AF`) are split so that each row holds the value for its own ALT allele.
 #'
 #' @return A `gvf` (genomic variant frame) — a `data.frame` with columns:
 #'   \describe{
@@ -23,11 +25,27 @@
 #'     \item{alt}{Alternate allele (multi-allelic sites are split into rows)}
 #'     \item{qual}{QUAL score (numeric)}
 #'     \item{filter}{FILTER field}
-#'     \item{sample}{Sample name (NA for single-sample VCFs without GT field)}
+#'     \item{sample}{Sample carrying the allele (NA if the VCF has no samples,
+#'       or the record has no GT field to say which samples carry it)}
 #'     \item{consequence}{Variant consequence if ANN/CSQ INFO field is present}
 #'     \item{gene}{Gene symbol if ANN/CSQ INFO field is present}
 #'   }
 #'   Additional columns are appended when `info_fields` is non-`NULL`.
+#'
+#' @details
+#' **Multi-allelic sites** are split into one row per ALT allele. A sample is
+#' attached to a row only if its genotype contains that specific allele.
+#'
+#' **Annotations.** The order of the `ANN`/`CSQ` subfields is read from the
+#' `##INFO` header line, falling back to the SnpEff/VEP default order. Each row
+#' takes the first annotation listed for its own ALT allele.
+#'
+#' **Records without genotypes.** Some callers (e.g. Strelka somatic calls)
+#' write sample columns without a `GT` field. Those records do not say which
+#' samples carry the variant, so they are kept once with `sample = NA` and a
+#' warning is given.
+#'
+#' Records with no alternate allele (`ALT` of `"."`) are dropped.
 #'
 #' @examples
 #' vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
@@ -87,6 +105,7 @@ read_vcf <- function(path,
   col_names  <- strsplit(sub("^#", "", col_header), "\t")[[1]]
   fixed_cols <- c("CHROM", "POS", "ID", "REF", "ALT", "QUAL", "FILTER", "INFO")
   sample_names_all <- setdiff(col_names, c(fixed_cols, "FORMAT"))
+  .check_vcf_samples(samples, sample_names_all)
 
   # Parse body
   split_lines <- strsplit(data_lines, "\t")
@@ -113,8 +132,26 @@ read_vcf <- function(path,
       cli::cli_inform("Removed {n_removed} non-PASS variant{?s}.")
   }
 
+  # Records with no alternate allele are reference calls, not variants
+  no_alt <- df$ALT %in% c(".", "")
+  if (any(no_alt)) {
+    df <- df[!no_alt, , drop = FALSE]
+    cli::cli_inform("Removed {sum(no_alt)} record{?s} with no ALT allele.")
+  }
+
+  if (nrow(df) == 0L) {
+    cli::cli_warn("No variant records left after filtering.")
+    out <- .empty_gvf()
+    if (!is.null(info_fields)) {
+      out <- .expand_info_fields(out, character(), info_fields, info_types)
+    }
+    return(out)
+  }
+
   # Split multi-allelic ALT into separate rows
-  df <- .split_multiallelic(df)
+  split  <- .split_multiallelic(df)
+  df     <- split$df
+  allele <- split$allele
 
   # Classify consequence from REF/ALT if no ANN present
   df$consequence <- .infer_consequence(df$REF, df$ALT)
@@ -135,15 +172,18 @@ read_vcf <- function(path,
 
   # Expand ANN/CSQ if present
   if ("INFO" %in% colnames(df)) {
-    out <- .parse_ann_csq(out, df$INFO)
+    out <- .parse_ann_csq(out, df$INFO, header_lines, allele, split$site_alt)
     if (!is.null(info_fields)) {
-      out <- .expand_info_fields(out, df$INFO, info_fields, info_types)
+      out <- .expand_info_fields(
+        out, df$INFO, info_fields, info_types,
+        per_allele = .per_allele_info(header_lines), allele = allele
+      )
     }
   }
 
   # Pivot samples (if FORMAT/GT columns present)
   if (length(sample_names_all) > 0) {
-    out <- .pivot_samples(out, df, sample_names_all, samples)
+    out <- .pivot_samples(out, df, sample_names_all, samples, allele)
   }
 
   class(out) <- c("gvf", "data.frame")
@@ -275,58 +315,154 @@ coerce_variants <- function(x,
   out
 }
 
+.check_vcf_samples <- function(samples, available) {
+  if (is.null(samples)) return(invisible())
+  unknown <- setdiff(samples, available)
+  if (length(unknown) == 0L) return(invisible())
+  cli::cli_abort(c(
+    "{.arg samples} not found in the VCF: {.val {unknown}}.",
+    "i" = if (length(available))
+      "Samples in this file: {.val {available}}."
+    else
+      "This file has no sample columns."
+  ))
+}
+
+# One row per ALT allele, in file order. `allele` is the 1-based index of the
+# row's allele within the original ALT field, which is the number genotypes
+# use to refer to it; `site_alt` is that original ALT field.
 .split_multiallelic <- function(df) {
-  needs_split <- grepl(",", df$ALT)
-  if (!any(needs_split)) return(df)
-  singles <- df[!needs_split, , drop = FALSE]
-  multi   <- df[needs_split,  , drop = FALSE]
-  split_rows <- lapply(seq_len(nrow(multi)), function(i) {
-    row <- multi[i, , drop = FALSE]
-    alts <- strsplit(row$ALT, ",")[[1]]
-    rows <- row[rep(1, length(alts)), , drop = FALSE]
-    rows$ALT <- alts
-    rows
-  })
-  rbind(singles, do.call(rbind, split_rows))
+  alts <- strsplit(df$ALT, ",", fixed = TRUE)
+  n    <- lengths(alts)
+  site_alt <- rep.int(df$ALT, n)
+  if (any(n > 1L)) {
+    df     <- df[rep.int(seq_len(nrow(df)), n), , drop = FALSE]
+    df$ALT <- unlist(alts, use.names = FALSE)
+  }
+  rownames(df) <- NULL
+  list(df = df, allele = sequence(n), site_alt = site_alt)
 }
 
 .infer_consequence <- function(ref, alt) {
-  ref_len <- nchar(ref)
-  alt_len <- nchar(alt)
-  ifelse(ref_len == 1 & alt_len == 1, "SNV",
+  ref_len <- ifelse(ref == "-", 0L, nchar(ref))
+  alt_len <- ifelse(alt == "-", 0L, nchar(alt))
+  out <- ifelse(ref_len == 1 & alt_len == 1, "SNV",
     ifelse(ref_len > alt_len, "deletion",
       ifelse(alt_len > ref_len, "insertion", "MNV")))
+  # Symbolic alleles, breakends and "*" are not sequence, so their length says
+  # nothing about the variant type.
+  non_seq <- !is.na(alt) & grepl("[^A-Za-z-]", alt)
+  out[non_seq] <- "Other"
+  out[non_seq & grepl("^<DEL[:>]", alt)] <- "deletion"
+  out[non_seq & grepl("^<(INS|DUP)[:>]", alt)] <- "insertion"
+  out
 }
 
-.parse_ann_csq <- function(out, info_vec) {
-  # Attempt to parse VEP CSQ or SnpEff ANN fields. Vectorised: every regex
-  # step runs once over the whole vector rather than once per row.
-  has_ann <- grepl("ANN=|CSQ=", info_vec)
-  if (!any(has_ann)) return(out)
-
-  # regexpr()/regmatches() on a full vector drop non-matching elements from
-  # the result entirely, so results are written back via the match-position
-  # mask rather than assumed to line up positionally. regexpr() returns NA
-  # (not -1) for an NA input string, so the mask must exclude both.
-  m    <- regexpr("(?:ANN|CSQ)=([^;]+)", info_vec, perl = TRUE)
-  mask <- !is.na(m) & m != -1L
-  vals <- rep(NA_character_, length(info_vec))
-  vals[mask] <- regmatches(info_vec, m)
-
-  vals  <- sub("^(?:ANN|CSQ)=", "", vals)
-  first <- sub(",.*$", "", vals)          # first comma-separated annotation
-  parts_list <- strsplit(first, "\\|")    # one call for the whole vector
-
-  # ANN: [1]=allele [2]=effect [3]=impact [4]=gene
-  # CSQ: order varies; we pick conservatively.
-  # Out-of-range `[` indexing returns NA, so short/NA entries need no
-  # special-casing here.
-  gene <- vapply(parts_list, `[`, character(1), 4)
-  csq  <- vapply(parts_list, `[`, character(1), 2)
-
-  out$gene[is.na(out$gene)] <- gene[is.na(out$gene)]
-  out$consequence <- ifelse(!is.na(csq), csq, out$consequence)
+# Value of the k-th "|"-separated subfield (NA if absent or empty).
+.pipe_field <- function(x, k) {
+  out <- rep(NA_character_, length(x))
+  if (is.na(k)) return(out)
+  pattern <- sprintf("^(?:[^|]*\\|){%d}([^|]*).*$", k - 1L)
+  hit <- !is.na(x) & grepl(pattern, x, perl = TRUE)
+  out[hit] <- sub(pattern, "\\1", x[hit], perl = TRUE)
+  out[!is.na(out) & !nzchar(out)] <- NA_character_
   out
+}
+
+# Positions of the subfields we need, read from the tag's ##INFO description
+# ("... Format: Allele|Consequence|..." for VEP, "... 'Allele | Annotation |
+# ...'" for SnpEff). Files without a usable description get the tools' default
+# order.
+.ann_layout <- function(tag, header_lines = character()) {
+  layout <- list(allele = 1L, consequence = 2L, gene = 4L,
+                 allele_num = NA_integer_)
+  line <- grep(paste0("^##INFO=<ID=", tag, ","), header_lines, value = TRUE)
+  if (length(line) == 0L) return(layout)
+  desc   <- sub('^.*Description="(.*)".*$', "\\1", line[length(line)])
+  # The field list is the text after the last ":" that precedes the first "|"
+  before <- sub("\\|.*$", "", desc)
+  if (identical(before, desc)) return(layout)
+  first  <- sub("^.*:", "", before)
+  fields <- strsplit(paste0(first, substr(desc, nchar(before) + 1L, nchar(desc))),
+                     "|", fixed = TRUE)[[1]]
+  fields <- tolower(gsub("[^A-Za-z0-9_]", "", fields))
+  find <- function(...) {
+    hit <- match(c(...), fields)
+    hit[!is.na(hit)][1]
+  }
+  layout$allele      <- find("allele")
+  layout$consequence <- find("consequence", "annotation", "effect")
+  layout$gene        <- find("symbol", "gene_name", "gene")
+  layout$allele_num  <- find("allele_num")
+  layout
+}
+
+# VEP writes the allele of an indel without the first base when every allele at
+# the site shares that base ("-" if nothing is left).
+.vep_allele <- function(ref, alt, site_alt) {
+  same_first <- function(r, a) {
+    a <- a[a != "*"]
+    all(substr(a, 1L, 1L) == substr(r, 1L, 1L)) && any(nchar(a) != nchar(r))
+  }
+  trim <- unlist(Map(same_first, ref, strsplit(site_alt, ",", fixed = TRUE)),
+                 use.names = FALSE)
+  trim[is.na(trim)] <- FALSE
+  trim <- trim & alt != "*"
+  out  <- alt
+  out[trim] <- substr(alt[trim], 2L, nchar(alt[trim]))
+  out[trim & !nzchar(out)] <- "-"
+  out
+}
+
+.parse_ann_csq <- function(out, info_vec, header_lines = character(),
+                           allele   = rep(1L, length(info_vec)),
+                           site_alt = out$alt) {
+  # Anchored to the start of an INFO key, so that tags merely ending in
+  # ANN/CSQ (e.g. bcftools' BCSQ, whose subfields differ) are not misread.
+  pattern <- "^(?:.*;)?(ANN|CSQ)=([^;]*).*$"
+  rows <- which(!is.na(info_vec) & grepl(pattern, info_vec, perl = TRUE))
+  if (length(rows) == 0L) return(out)
+
+  tags <- sub(pattern, "\\1", info_vec[rows], perl = TRUE)
+  vals <- sub(pattern, "\\2", info_vec[rows], perl = TRUE)
+
+  for (tag in unique(tags)) {
+    in_tag <- tags == tag
+    layout <- .ann_layout(tag, header_lines)
+    r      <- rows[in_tag]
+    picked <- .pick_annotation(vals[in_tag], layout, out$ref[r], out$alt[r],
+                               allele[r], site_alt[r])
+    csq  <- .pipe_field(picked, layout$consequence)
+    gene <- .pipe_field(picked, layout$gene)
+    out$consequence[r] <- ifelse(is.na(csq), out$consequence[r], csq)
+    out$gene[r]        <- ifelse(is.na(out$gene[r]), gene, out$gene[r])
+  }
+  out
+}
+
+# For each record, the first annotation that belongs to the row's ALT allele.
+# At a site with a single ALT every annotation belongs to it, so the first one
+# is used when none names the allele. At a multi-allelic site there is no safe
+# guess, and NA is returned.
+.pick_annotation <- function(vals, layout, ref, alt, allele, site_alt) {
+  entries <- strsplit(vals, ",", fixed = TRUE)
+  row     <- rep.int(seq_along(entries), lengths(entries))
+  entries <- unlist(entries, use.names = FALSE)
+  first_where <- function(hit) match(seq_along(vals), ifelse(hit, row, NA))
+
+  pick <- rep(NA_integer_, length(vals))
+  if (!is.null(alt)) {
+    ann_num <- .pipe_field(entries, layout$allele_num)
+    pick    <- first_where(ann_num == allele[row])
+    ann_allele <- .pipe_field(entries, layout$allele)
+    exact   <- first_where(ann_allele == alt[row])
+    trimmed <- first_where(ann_allele == .vep_allele(ref, alt, site_alt)[row])
+    pick <- ifelse(is.na(pick), exact, pick)
+    pick <- ifelse(is.na(pick), trimmed, pick)
+  }
+  single <- if (is.null(site_alt)) TRUE else !grepl(",", site_alt, fixed = TRUE)
+  pick   <- ifelse(is.na(pick) & single, match(seq_along(vals), row), pick)
+  entries[pick]
 }
 
 .validate_info_fields <- function(info_fields) {
@@ -366,8 +502,18 @@ coerce_variants <- function(x,
   out
 }
 
+# IDs of INFO fields holding one value per ALT allele (Number=A).
+.per_allele_info <- function(header_lines) {
+  info <- header_lines[grepl("^##INFO=<", header_lines)]
+  if (length(info) == 0L) return(character(0))
+  stripped <- gsub('"([^"\\\\]|\\\\.)*"', '""', info, perl = TRUE)
+  ids <- .extract_header_attr(stripped, "ID")
+  ids[.extract_header_attr(stripped, "Number") %in% "A"]
+}
+
 .expand_info_fields <- function(out, info_vec, info_fields,
-                                info_types = character(0)) {
+                                info_types = character(0),
+                                per_allele = character(0), allele = NULL) {
   n <- nrow(out)
   expand_all <- "all" %in% info_fields
   explicit_fields <- setdiff(info_fields, "all")
@@ -448,6 +594,9 @@ coerce_variants <- function(x,
       col <- rep(NA_character_, n)
       if (length(sel) > 0L) {
         v <- vals[sel]
+        if (k %in% per_allele && !is.null(allele)) {
+          v <- .nth_value(v, allele[r])
+        }
         v[v == "." | !nzchar(v)] <- NA_character_
         col[r] <- v
       }
@@ -458,6 +607,15 @@ coerce_variants <- function(x,
   }
 
   out
+}
+
+# The i-th value of a comma-separated list. Lists shorter than expected are
+# returned whole rather than guessed at.
+.nth_value <- function(x, i) {
+  parts <- strsplit(x, ",", fixed = TRUE)
+  ok    <- !is.na(x) & lengths(parts) >= i
+  x[ok] <- mapply(`[`, parts[ok], i[ok])
+  x
 }
 
 .resolve_info_col_name <- function(key, existing_cols) {
@@ -524,14 +682,27 @@ coerce_variants <- function(x,
   )
 }
 
-.pivot_samples <- function(out, df, sample_names_all, keep_samples) {
+.pivot_samples <- function(out, df, sample_names_all, keep_samples,
+                           allele = rep(1L, nrow(df))) {
   if (!is.null(keep_samples))
     sample_names_all <- intersect(sample_names_all, keep_samples)
   if (length(sample_names_all) == 0) return(out)
 
+  gt_pos <- .gt_position(df$FORMAT, nrow(df))
+  has_gt <- !is.na(gt_pos)
+  if (!all(has_gt)) {
+    cli::cli_warn(c(
+      "{sum(!has_gt)} variant{?s} {?has/have} no {.field GT} (genotype) field.",
+      "i" = "Which samples carry {cli::qty(sum(!has_gt))}{?it/them} is unknown, \\
+             so {.field sample} is {.val {NA}} there."
+    ))
+  }
+
   rows <- lapply(sample_names_all, function(sname) {
-    s_col <- df[[sname]]
-    present <- .gt_has_alt(s_col)
+    present <- has_gt
+    present[has_gt] <- .gt_has_alt(
+      .format_field(df[[sname]][has_gt], gt_pos[has_gt]), allele[has_gt]
+    )
     sub <- out[present, , drop = FALSE]
     # A scalar assignment to an *existing* column of a 0-row data.frame
     # errors in base R ("replacement has 1 row, data has 0"); explicit
@@ -539,23 +710,40 @@ coerce_variants <- function(x,
     sub$sample <- rep(sname, nrow(sub))
     sub
   })
-  do.call(rbind, rows)
+  out <- do.call(rbind, c(rows, list(out[!has_gt, , drop = FALSE])))
+  rownames(out) <- NULL
+  out
 }
 
-# A sample "carries" a variant only if its GT contains at least one
-# non-reference allele index. A genotype call is a whole-string match
-# against c("./.", ".") (or NA), which misses the common case of a
-# homozygous-reference call ("0/0") -- that is a called, non-missing
-# genotype, but not an alternate allele, and must not be pivoted in as
-# present. FORMAT fields beyond GT (e.g. "0/1:10,5:15:40" for
-# "GT:AD:DP:GQ") are handled by only reading the first colon-separated
-# subfield.
-.gt_has_alt <- function(sample_col) {
-  gt <- sub(":.*$", "", sample_col)
-  alleles <- strsplit(gt, "[/|]")
-  vapply(alleles, function(a) {
-    a <- a[a != "." & a != "" & !is.na(a)]
-    if (length(a) == 0) return(FALSE)
-    any(a != "0")
-  }, logical(1))
+# Position of GT within each record's FORMAT (NA if it has none).
+.gt_position <- function(format, n) {
+  if (is.null(format)) return(rep(NA_integer_, n))
+  keys <- unique(format)
+  pos  <- vapply(strsplit(keys, ":", fixed = TRUE),
+                 function(k) match("GT", k), integer(1))
+  pos[match(format, keys)]
+}
+
+# The pos-th ":"-separated value of each sample entry.
+.format_field <- function(x, pos) {
+  if (all(pos == 1L)) return(sub(":.*$", "", x))
+  mapply(`[`, strsplit(x, ":", fixed = TRUE), pos, USE.NAMES = FALSE)
+}
+
+# A sample "carries" a row's variant only if its GT contains that row's allele
+# index: at a multi-allelic site, "0/1" carries the first ALT and not the
+# second. With no `allele`, any non-reference allele counts. A genotype call is
+# not a whole-string match against c("./.", ".") (or NA), which misses the
+# common case of a homozygous-reference call ("0/0") -- that is a called,
+# non-missing genotype, but not an alternate allele, and must not be pivoted in
+# as present. Values beyond GT (e.g. "0/1:10,5:15:40" for "GT:AD:DP:GQ") are
+# ignored.
+.gt_has_alt <- function(gt, allele = NULL) {
+  gt <- sub(":.*$", "", gt)
+  if (is.null(allele)) return(grepl("(^|[/|])0*[1-9][0-9]*([/|]|$)", gt))
+  keys <- unique(data.frame(gt = gt, allele = allele, stringsAsFactors = FALSE))
+  hit  <- mapply(function(g, a) as.character(a) %in% g,
+                 strsplit(keys$gt, "[/|]"), keys$allele)
+  hit  <- as.logical(hit)
+  hit[match(paste(gt, allele), paste(keys$gt, keys$allele))]
 }
