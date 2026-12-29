@@ -8,6 +8,11 @@
   holds the value for its own allele.
 * `plot_oncoprint()` and `plot_tmb()` gain a `cohort` argument that names every
   sample in the cohort, so that samples with no variants are shown too (#15).
+* `read_vcf()` gains an `annotation` argument: `"most_severe"` uses the most
+  severe annotation of each allele, in Ensembl's order, instead of the first one
+  listed (#16).
+* `read_vcf()` reads consequences and genes from `bcftools csq` files (`BCSQ`)
+  (#16).
 * `plot_oncoprint()` draws unaltered cells in light grey instead of leaving them
   blank (#15).
 
@@ -22,8 +27,7 @@ field order, please re-run your analysis.
   in its own genotype (#5).
 * `read_vcf()` now matches `ANN`/`CSQ` annotations to the ALT allele they
   describe, and reads the subfield order from the header instead of assuming
-  it. bcftools `BCSQ` fields are no longer misread as `CSQ`, and empty gene
-  symbols become `NA` (#6).
+  it. Empty gene symbols become `NA` (#6).
 * `read_vcf()` no longer marks every sample as carrying a record that has no
   `GT` field, as in Strelka somatic calls. Such records are kept once with
   `sample = NA`, and a warning is given (#7).

@@ -100,13 +100,13 @@ test_that("the real SnpEff header layout is understood", {
   expect_equal(layout$gene, 4L)
 })
 
-test_that("bcftools BCSQ is not misread as CSQ", {
+test_that("bcftools BCSQ is read with its own layout, not as CSQ", {
   vcf <- local_vcf(list(
     c("C", "T", "PASS", "BCSQ=missense|TP53|ENST1|protein_coding", "GT", "0/1")
   ))
   vf <- read_vcf(vcf)
-  expect_equal(vf$consequence, "SNV")
-  expect_true(is.na(vf$gene))
+  expect_equal(vf$consequence, "missense_variant")
+  expect_equal(vf$gene, "TP53")
 })
 
 test_that("an empty gene symbol becomes NA", {

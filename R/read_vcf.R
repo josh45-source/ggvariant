@@ -12,10 +12,14 @@
 #'   equal to `"PASS"` or `"."` are retained.
 #' @param info_fields Character vector of INFO field IDs to expand into columns
 #'   of the returned `gvf` object, or `"all"` to expand all INFO fields present
-#'   in the file. `NULL` (default) adds no extra INFO columns (`ANN`/`CSQ`
-#'   annotations are still parsed into `gene` and `consequence`). At
+#'   in the file. `NULL` (default) adds no extra INFO columns (`ANN`, `CSQ` and
+#'   `BCSQ` annotations are still parsed into `gene` and `consequence`). At
 #'   multi-allelic sites, fields declared `Number=A` in the header (such as
 #'   `AF`) are split so that each row holds the value for its own ALT allele.
+#' @param annotation Which annotation to use when an allele has several, for
+#'   example one per transcript: `"first"` (default) takes the first one listed,
+#'   `"most_severe"` the one whose consequence ranks highest in Ensembl's order
+#'   of severity. Both `gene` and `consequence` come from the chosen annotation.
 #'
 #' @return A `gvf` (genomic variant frame) — a `data.frame` with columns:
 #'   \describe{
@@ -27,8 +31,9 @@
 #'     \item{filter}{FILTER field}
 #'     \item{sample}{Sample carrying the allele (NA if the VCF has no samples,
 #'       or the record has no GT field to say which samples carry it)}
-#'     \item{consequence}{Variant consequence if ANN/CSQ INFO field is present}
-#'     \item{gene}{Gene symbol if ANN/CSQ INFO field is present}
+#'     \item{consequence}{Variant consequence if an ANN, CSQ or BCSQ INFO field
+#'       is present}
+#'     \item{gene}{Gene symbol if an ANN, CSQ or BCSQ INFO field is present}
 #'   }
 #'   Additional columns are appended when `info_fields` is non-`NULL`.
 #'
@@ -36,9 +41,18 @@
 #' **Multi-allelic sites** are split into one row per ALT allele. A sample is
 #' attached to a row only if its genotype contains that specific allele.
 #'
-#' **Annotations.** The order of the `ANN`/`CSQ` subfields is read from the
-#' `##INFO` header line, falling back to the SnpEff/VEP default order. Each row
-#' takes the first annotation listed for its own ALT allele.
+#' **Annotations** are read from SnpEff (`ANN`), VEP (`CSQ`) or `bcftools csq`
+#' (`BCSQ`), in that order if a record has more than one. The order of the
+#' subfields is read from the `##INFO` header line, falling back to each tool's
+#' default. Each row takes an annotation of its own ALT allele; `annotation`
+#' decides which one if there are several.
+#'
+#' The short consequence names in `BCSQ` are converted to the terms that VEP and
+#' SnpEff use, such as `missense_variant`. `bcftools csq` often lists
+#' `splice_region` before the coding consequence of the same variant, so
+#' `annotation = "most_severe"` is usually the better choice for its files. It
+#' can also record which consequence applies to each haplotype of a sample; this
+#' is not used.
 #'
 #' **Records without genotypes.** Some callers (e.g. Strelka somatic calls)
 #' write sample columns without a `GT` field. Those records do not say which
@@ -51,6 +65,9 @@
 #' vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 #' variants <- read_vcf(vcf_file)
 #' head(variants)
+#'
+#' # Use the most severe annotation of each variant
+#' variants <- read_vcf(vcf_file, annotation = "most_severe")
 #'
 #' @references
 #' Danecek P, Auton A, Abecasis G, et al.; 1000 Genomes Project Analysis
@@ -66,14 +83,20 @@
 #' Predictor. *Genome Biology*, 17(1), 122.
 #' \doi{10.1186/s13059-016-0974-4}
 #'
+#' Danecek P, McCarthy SA (2017). BCFtools/csq: haplotype-aware variant
+#' consequences. *Bioinformatics*, 33(13), 2037-2039.
+#' \doi{10.1093/bioinformatics/btx100}
+#'
 #' @family ggvariant input
 #' @seealso [coerce_variants()], [plot_lollipop()], [plot_consequence_summary()]
 #' @export
 read_vcf <- function(path,
                      samples    = NULL,
                      pass_only  = TRUE,
-                     info_fields = NULL) {
+                     info_fields = NULL,
+                     annotation  = c("first", "most_severe")) {
 
+  annotation  <- match.arg(annotation)
   info_fields <- .validate_info_fields(info_fields)
 
   if (!file.exists(path))
@@ -122,6 +145,8 @@ read_vcf <- function(path,
   mat <- do.call(rbind, split_lines)
   colnames(mat) <- col_names[seq_len(ncol(mat))]
   df <- as.data.frame(mat, stringsAsFactors = FALSE)
+
+  if ("INFO" %in% colnames(df)) df$.annotation <- .follow_bcsq_links(df)
 
   # Apply PASS filter
   if (pass_only) {
@@ -172,7 +197,8 @@ read_vcf <- function(path,
 
   # Expand ANN/CSQ if present
   if ("INFO" %in% colnames(df)) {
-    out <- .parse_ann_csq(out, df$INFO, header_lines, allele, split$site_alt)
+    out <- .parse_ann_csq(out, df$.annotation, header_lines, allele,
+                          split$site_alt, choose = annotation)
     if (!is.null(info_fields)) {
       out <- .expand_info_fields(
         out, df$INFO, info_fields, info_types,
@@ -380,10 +406,13 @@ coerce_variants <- function(x,
 # Positions of the subfields we need, read from the tag's ##INFO description
 # ("... Format: Allele|Consequence|..." for VEP, "... 'Allele | Annotation |
 # ...'" for SnpEff). Files without a usable description get the tools' default
-# order.
+# order. Only bcftools has a `dna_change`.
 .ann_layout <- function(tag, header_lines = character()) {
-  layout <- list(allele = 1L, consequence = 2L, gene = 4L,
-                 allele_num = NA_integer_)
+  layout <- list(allele = 1L, consequence = 2L, impact = 3L, gene = 4L,
+                 allele_num = NA_integer_, dna_change = NA_integer_)
+  if (tag == "BCSQ")
+    layout <- list(allele = NA_integer_, consequence = 1L, impact = NA_integer_,
+                   gene = 2L, allele_num = NA_integer_, dna_change = 7L)
   line <- grep(paste0("^##INFO=<ID=", tag, ","), header_lines, value = TRUE)
   if (length(line) == 0L) return(layout)
   desc   <- sub('^.*Description="(.*)".*$', "\\1", line[length(line)])
@@ -401,7 +430,9 @@ coerce_variants <- function(x,
   layout$allele      <- find("allele")
   layout$consequence <- find("consequence", "annotation", "effect")
   layout$gene        <- find("symbol", "gene_name", "gene")
+  layout$impact      <- find("impact", "annotation_impact")
   layout$allele_num  <- find("allele_num")
+  if (tag == "BCSQ") layout$dna_change <- 7L
   layout
 }
 
@@ -422,25 +453,26 @@ coerce_variants <- function(x,
   out
 }
 
+# Fills in gene and consequence from the first of ANN, CSQ and BCSQ that each
+# record has. `choose` is "first" or "most_severe".
 .parse_ann_csq <- function(out, info_vec, header_lines = character(),
                            allele   = rep(1L, length(info_vec)),
-                           site_alt = out$alt) {
-  # Anchored to the start of an INFO key, so that tags merely ending in
-  # ANN/CSQ (e.g. bcftools' BCSQ, whose subfields differ) are not misread.
-  pattern <- "^(?:.*;)?(ANN|CSQ)=([^;]*).*$"
-  rows <- which(!is.na(info_vec) & grepl(pattern, info_vec, perl = TRUE))
-  if (length(rows) == 0L) return(out)
+                           site_alt = out$alt, choose = "first") {
+  todo <- !is.na(info_vec)
+  for (tag in c("ANN", "CSQ", "BCSQ")) {
+    # Anchored to the start of an INFO key, so that "CSQ" does not match "BCSQ"
+    pattern <- paste0("^(?:.*;)?", tag, "=([^;]*).*$")
+    r <- which(todo & grepl(pattern, info_vec, perl = TRUE))
+    if (length(r) == 0L) next
+    todo[r] <- FALSE
 
-  tags <- sub(pattern, "\\1", info_vec[rows], perl = TRUE)
-  vals <- sub(pattern, "\\2", info_vec[rows], perl = TRUE)
-
-  for (tag in unique(tags)) {
-    in_tag <- tags == tag
     layout <- .ann_layout(tag, header_lines)
-    r      <- rows[in_tag]
-    picked <- .pick_annotation(vals[in_tag], layout, out$ref[r], out$alt[r],
-                               allele[r], site_alt[r])
+    picked <- .pick_annotation(
+      sub(pattern, "\\1", info_vec[r], perl = TRUE), layout,
+      out[r, , drop = FALSE], allele[r], site_alt[r], choose
+    )
     csq  <- .pipe_field(picked, layout$consequence)
+    if (tag == "BCSQ") csq <- .bcsq_to_so(csq)
     gene <- .pipe_field(picked, layout$gene)
     out$consequence[r] <- ifelse(is.na(csq), out$consequence[r], csq)
     out$gene[r]        <- ifelse(is.na(out$gene[r]), gene, out$gene[r])
@@ -448,29 +480,169 @@ coerce_variants <- function(x,
   out
 }
 
-# For each record, the first annotation that belongs to the row's ALT allele.
-# At a site with a single ALT every annotation belongs to it, so the first one
-# is used when none names the allele. At a multi-allelic site there is no safe
-# guess, and NA is returned.
-.pick_annotation <- function(vals, layout, ref, alt, allele, site_alt) {
+# For each record, one annotation that belongs to the row's ALT allele: the
+# first listed, or the most severe. At a site with a single ALT every
+# annotation belongs to it, so they all qualify when none names the allele. At
+# a multi-allelic site there is no safe guess, and NA is returned.
+.pick_annotation <- function(vals, layout, variants, allele, site_alt, choose) {
   entries <- strsplit(vals, ",", fixed = TRUE)
   row     <- rep.int(seq_along(entries), lengths(entries))
   entries <- unlist(entries, use.names = FALSE)
-  first_where <- function(hit) match(seq_along(vals), ifelse(hit, row, NA))
 
-  pick <- rep(NA_integer_, length(vals))
-  if (!is.null(alt)) {
-    ann_num <- .pipe_field(entries, layout$allele_num)
-    pick    <- first_where(ann_num == allele[row])
-    ann_allele <- .pipe_field(entries, layout$allele)
-    exact   <- first_where(ann_allele == alt[row])
-    trimmed <- first_where(ann_allele == .vep_allele(ref, alt, site_alt)[row])
-    pick <- ifelse(is.na(pick), exact, pick)
-    pick <- ifelse(is.na(pick), trimmed, pick)
+  priority <- if (choose == "most_severe") .severity(entries, layout) else
+    rep(0L, length(entries))
+  by_priority <- order(priority)   # stable: ties stay in file order
+  best_where <- function(hit) {
+    candidates <- by_priority[which(hit[by_priority])]
+    candidates[match(seq_along(vals), row[candidates])]
   }
-  single <- if (is.null(site_alt)) TRUE else !grepl(",", site_alt, fixed = TRUE)
-  pick   <- ifelse(is.na(pick) & single, match(seq_along(vals), row), pick)
+  pick <- rep(NA_integer_, length(vals))
+  try_match <- function(hit) ifelse(is.na(pick), best_where(hit), pick)
+
+  if (!is.na(layout$dna_change)) {
+    # Only a multi-allelic site needs matching. There, a consequence with no DNA
+    # change is safe to use only if it depends on the position alone.
+    multi <- grepl(",", site_alt, fixed = TRUE)[row]
+    dna   <- .pipe_field(entries, layout$dna_change)
+    named <- .dna_change_has(dna, paste0(variants$pos, variants$ref, ">",
+                                         variants$alt)[row])
+    pick  <- try_match(multi & named)
+    by_position <- .pipe_field(entries, layout$consequence) %in%
+      c("5_prime_utr", "3_prime_utr", "non_coding", "intron")
+    pick  <- try_match(multi & is.na(dna) & by_position)
+  } else if (!is.null(variants$alt)) {
+    pick <- try_match(.pipe_field(entries, layout$allele_num) == allele[row])
+    ann_allele <- .pipe_field(entries, layout$allele)
+    pick <- try_match(ann_allele == variants$alt[row])
+    pick <- try_match(
+      ann_allele == .vep_allele(variants$ref, variants$alt, site_alt)[row]
+    )
+  }
+  if (is.null(site_alt)) site_alt <- rep("", length(vals))
+  pick <- try_match(!grepl(",", site_alt, fixed = TRUE)[row])
   entries[pick]
+}
+
+# Sequence Ontology consequence terms from most to least severe, in the order
+# of Ensembl's table of calculated consequences:
+# https://www.ensembl.org/info/genome/variation/prediction/predicted_data.html
+# SnpEff's more specific inframe terms sit beside their general ones.
+.consequence_severity <- c(
+  "transcript_ablation", "splice_acceptor_variant", "splice_donor_variant",
+  "stop_gained", "frameshift_variant", "stop_lost", "start_lost",
+  "transcript_amplification", "feature_elongation", "feature_truncation",
+  "inframe_insertion", "disruptive_inframe_insertion",
+  "conservative_inframe_insertion", "inframe_deletion",
+  "disruptive_inframe_deletion", "conservative_inframe_deletion",
+  "missense_variant", "protein_altering_variant", "inframe_altering",
+  "splice_donor_5th_base_variant", "splice_region_variant",
+  "splice_donor_region_variant", "splice_polypyrimidine_tract_variant",
+  "incomplete_terminal_codon_variant", "start_retained_variant",
+  "stop_retained_variant", "synonymous_variant", "coding_sequence_variant",
+  "mature_miRNA_variant", "5_prime_UTR_variant", "3_prime_UTR_variant",
+  "non_coding_transcript_exon_variant", "intron_variant",
+  "NMD_transcript_variant", "non_coding_transcript_variant",
+  "coding_transcript_variant", "upstream_gene_variant",
+  "downstream_gene_variant", "TFBS_ablation", "TFBS_amplification",
+  "TF_binding_site_variant", "regulatory_region_ablation",
+  "regulatory_region_amplification", "regulatory_region_variant",
+  "intergenic_variant", "sequence_variant"
+)
+
+# Severity rank of each annotation (1 = most severe), taken from its worst
+# "&"-joined term. Terms outside the table rank just below the known terms of
+# the same IMPACT, or last if there is no IMPACT.
+.severity <- function(entries, layout) {
+  csq <- .pipe_field(entries, layout$consequence)
+  if (!is.na(layout$dna_change)) csq <- .bcsq_to_so(csq)
+  last_of_impact <- match(
+    c(HIGH = "feature_truncation", MODERATE = "inframe_altering",
+      LOW = "synonymous_variant", MODIFIER = "sequence_variant"),
+    .consequence_severity
+  )
+  impact   <- .pipe_field(entries, layout$impact)
+  fallback <- last_of_impact[match(impact, c("HIGH", "MODERATE", "LOW", "MODIFIER"))]
+  fallback <- ifelse(is.na(fallback), length(.consequence_severity) + 1, fallback + 0.5)
+
+  keys <- unique(csq)
+  rank <- vapply(strsplit(keys, "&", fixed = TRUE), function(terms) {
+    r <- match(terms, .consequence_severity)
+    if (all(is.na(r))) NA_integer_ else min(r, na.rm = TRUE)
+  }, integer(1))
+  rank <- rank[match(csq, keys)]
+  ifelse(is.na(rank), fallback, rank)
+}
+
+# ── bcftools csq ──────────────────────────────────────────────────────────────
+
+# bcftools uses short names; "*" marks a consequence downstream of a stop.
+.bcsq_to_so <- function(x) {
+  keys  <- unique(x)
+  terms <- c(
+    "synonymous" = "synonymous_variant", "missense" = "missense_variant",
+    "frameshift" = "frameshift_variant",
+    "splice_acceptor" = "splice_acceptor_variant",
+    "splice_donor" = "splice_donor_variant",
+    "splice_region" = "splice_region_variant",
+    "stop_retained" = "stop_retained_variant",
+    "start_retained" = "start_retained_variant",
+    "5_prime_utr" = "5_prime_UTR_variant", "3_prime_utr" = "3_prime_UTR_variant",
+    "non_coding" = "non_coding_transcript_variant",
+    "intron" = "intron_variant", "coding_sequence" = "coding_sequence_variant"
+  )
+  so <- vapply(strsplit(sub("^\\*", "", keys), "&", fixed = TRUE), function(k) {
+    paste(ifelse(k %in% names(terms), terms[k], k), collapse = "&")
+  }, character(1))
+  so[is.na(keys)] <- NA_character_
+  so[match(x, keys)]
+}
+
+# Does each DNA change, e.g. "107G>A+108T>A", include the given one?
+.dna_change_has <- function(dna, change) {
+  hit    <- !is.na(dna) & dna == change
+  joined <- which(!hit & grepl("+", dna, fixed = TRUE))
+  hit[joined] <- as.logical(mapply(
+    `%in%`, change[joined], strsplit(dna[joined], "+", fixed = TRUE)
+  ))
+  hit
+}
+
+# A consequence shared by several records is written out at one of them, and the
+# others hold only "@<position>". Returns INFO with each such link replaced by
+# the entries at that position that include one of the record's own alleles.
+# Needs every record of the file, so it runs before any are filtered out.
+.follow_bcsq_links <- function(df) {
+  info    <- df$INFO
+  pattern <- "^(?:.*;)?BCSQ=([^;]*).*$"
+  has     <- which(grepl(pattern, info, perl = TRUE))
+  values  <- sub(pattern, "\\1", info[has], perl = TRUE)
+  if (!any(grepl("@", values, fixed = TRUE))) return(info)
+
+  entries <- strsplit(values, ",", fixed = TRUE)
+  row     <- rep.int(has, lengths(entries))
+  entries <- unlist(entries, use.names = FALSE)
+  is_link <- grepl("^@[0-9]+$", entries)
+  dna     <- .pipe_field(entries, 7L)
+
+  target  <- paste(df$CHROM[row], sub("@", "", entries, fixed = TRUE))
+  full    <- split(which(!is_link & !is.na(dna)),
+                   paste(df$CHROM[row], df$POS[row])[!is_link & !is.na(dna)])
+  changes <- Map(function(pos, ref, alt) paste0(pos, ref, ">", alt),
+                 df$POS[row[is_link]], df$REF[row[is_link]],
+                 strsplit(df$ALT[row[is_link]], ",", fixed = TRUE))
+  entries[is_link] <- unlist(Map(function(at, own) {
+    named <- vapply(strsplit(dna[at], "+", fixed = TRUE),
+                    function(d) any(own %in% d), logical(1))
+    paste(unique(entries[at][named]), collapse = ",")
+  }, full[target[is_link]], changes), use.names = FALSE)
+
+  keep   <- nzchar(entries)
+  linked <- vapply(split(entries[keep], factor(row[keep], levels = has)),
+                   paste, character(1), collapse = ",")
+  changed <- has %in% row[is_link]
+  rest <- gsub("(^|;)BCSQ=[^;]*", "", info[has[changed]])
+  info[has[changed]] <- paste0(rest, ";BCSQ=", linked[changed])
+  info
 }
 
 .validate_info_fields <- function(info_fields) {
