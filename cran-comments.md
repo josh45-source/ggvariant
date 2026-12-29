@@ -2,26 +2,30 @@
 
 0 errors | 0 warnings | 0 notes
 
+## Test environments
+
+* Local: Linux, R 4.6.2
+* GitHub Actions: Windows and macOS (R release), Ubuntu (R devel, release and
+  oldrel-1)
+
 ## Summary of changes
 
-ggvariant 0.2.0 is a minor release. Highlights:
+ggvariant 0.3.0 is a minor release. Highlights:
 
-  * New `plot_oncoprint()` / `plot_waterfall()` (gene-by-sample mutation
-    matrix) and `plot_tmb()` (tumour mutational burden) plots.
-  * New `print.gvf()` / `summary.gvf()` methods.
-  * Fixed a correctness bug (present since the 0.1.0 release on CRAN):
-    `read_vcf()`'s internal sample-pivoting incorrectly attached a variant
-    to every sample regardless of its actual genotype, rather than only to
-    samples with a non-reference allele. This affected every per-sample
-    plot on a multi-sample VCF with mixed genotypes.
-  * `plot_variant_spectrum()`'s `context`/`genome` arguments and
-    `read_vcf()`'s `info_fields` argument, previously documented but
-    silently ignored, now abort with an informative error rather than
-    doing nothing.
-  * Performance: VCF INFO-field parsing is now vectorised
-    (~8.75x faster in isolation on a 100k-record synthetic VCF).
+  * New `read_maf()` (Mutation Annotation Format files) and `plot_rainfall()`
+    (distance between neighbouring mutations).
+  * `plot_variant_spectrum()` can draw the 96-class spectrum, and
+    `plot_lollipop()` can use amino acid positions.
+  * Fixed several bugs in `read_vcf()`. Results change for VCF files with
+    multi-allelic sites, records without a GT field, or annotations in a
+    non-default field order. NEWS.md describes which files are affected.
 
-Full details in NEWS.md.
+## Notes for the reviewer
+
+  * The suggested package 'Biostrings' is on Bioconductor. It is used in one
+    test, which is skipped if the package is not installed.
+  * One example in `plot_variant_spectrum()` is in \dontrun{} because it needs a
+    reference genome package from Bioconductor of several hundred megabytes.
 
 ## Downstream dependencies
 

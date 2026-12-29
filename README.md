@@ -12,14 +12,14 @@ coverage](https://codecov.io/gh/josh45-source/ggvariant/branch/master/graph/badg
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 <!-- badges: end -->
 
-ggvariant reads variant data from a VCF file or a plain data frame and
-produces `ggplot2` plots for common tasks in variant review: lollipop
-plots of variant position along a gene, consequence summaries by sample
-or gene, mutational spectrum charts, and cohort-level comparisons such
-as oncoprints and per-sample mutation burden. Every function accepts
-either input format and returns a standard `ggplot` object, so the
-result composes with any `ggplot2` layer, scale, or theme you already
-use. Designed for both wet-lab biologists and experienced
+ggvariant reads variant data from a VCF file, a MAF file or a plain data
+frame and produces `ggplot2` plots for common tasks in variant review:
+lollipop plots of variant position along a gene, consequence summaries
+by sample or gene, mutational spectrum charts, and cohort-level
+comparisons such as oncoprints and per-sample mutation burden. Every
+function accepts any of these formats and returns a standard `ggplot`
+object, so the result composes with any `ggplot2` layer, scale, or theme
+you already use. Designed for both wet-lab biologists and experienced
 bioinformaticians.
 
 ## Installation
@@ -60,10 +60,11 @@ the same tidy format instead.
 
 - **Reading and coercing variants** — `read_vcf()` parses VCF v4.x
   files, including gzipped and multi-sample files, and extracts SnpEff
-  (`ANN`), VEP (`CSQ`) or bcftools (`BCSQ`) annotations automatically. Other INFO fields
-  can be added as columns with `info_fields`. `read_maf()` reads the MAF
-  files in which many cancer cohorts are shared. `coerce_variants()` remaps
-  an existing data frame’s columns onto the same format.
+  (`ANN`), VEP (`CSQ`) or bcftools (`BCSQ`) annotations automatically.
+  Other INFO fields can be added as columns with `info_fields`.
+  `read_maf()` reads the MAF files in which many cancer cohorts are
+  shared. `coerce_variants()` remaps an existing data frame’s columns
+  onto the same format.
 - **Plots** — `plot_lollipop()`, `plot_consequence_summary()`,
   `plot_variant_spectrum()`, `plot_oncoprint()` (also
   `plot_waterfall()`, an alias for the same function), `plot_tmb()` and
