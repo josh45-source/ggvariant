@@ -19,7 +19,8 @@
 #' @param annotation Which annotation to use when an allele has several, for
 #'   example one per transcript: `"first"` (default) takes the first one listed,
 #'   `"most_severe"` the one whose consequence ranks highest in Ensembl's order
-#'   of severity. Both `gene` and `consequence` come from the chosen annotation.
+#'   of severity. `gene`, `consequence`, `protein_pos` and `transcript` all come
+#'   from the chosen annotation.
 #'
 #' @return A `gvf` (genomic variant frame) — a `data.frame` with columns:
 #'   \describe{
@@ -34,6 +35,10 @@
 #'     \item{consequence}{Variant consequence if an ANN, CSQ or BCSQ INFO field
 #'       is present}
 #'     \item{gene}{Gene symbol if an ANN, CSQ or BCSQ INFO field is present}
+#'     \item{protein_pos}{Position of the first affected amino acid. Only
+#'       present if the annotations of the file contain protein positions}
+#'     \item{transcript}{Transcript (or other feature) that the annotation
+#'       refers to. Only present if the annotations of the file name one}
 #'   }
 #'   Additional columns are appended when `info_fields` is non-`NULL`.
 #'
@@ -53,6 +58,10 @@
 #' `annotation = "most_severe"` is usually the better choice for its files. It
 #' can also record which consequence applies to each haplotype of a sample; this
 #' is not used.
+#'
+#' **Protein positions** are counted along the transcript of the chosen
+#' annotation, so they can only be compared between variants annotated on the
+#' same `transcript`. See `position` in [plot_lollipop()].
 #'
 #' **Records without genotypes.** Some callers (e.g. Strelka somatic calls)
 #' write sample columns without a `GT` field. Those records do not say which
@@ -409,10 +418,12 @@ coerce_variants <- function(x,
 # order. Only bcftools has a `dna_change`.
 .ann_layout <- function(tag, header_lines = character()) {
   layout <- list(allele = 1L, consequence = 2L, impact = 3L, gene = 4L,
-                 allele_num = NA_integer_, dna_change = NA_integer_)
+                 allele_num = NA_integer_, dna_change = NA_integer_,
+                 transcript = 7L, protein_pos = if (tag == "ANN") 14L else 15L)
   if (tag == "BCSQ")
     layout <- list(allele = NA_integer_, consequence = 1L, impact = NA_integer_,
-                   gene = 2L, allele_num = NA_integer_, dna_change = 7L)
+                   gene = 2L, allele_num = NA_integer_, dna_change = 7L,
+                   transcript = 3L, protein_pos = 6L)
   line <- grep(paste0("^##INFO=<ID=", tag, ","), header_lines, value = TRUE)
   if (length(line) == 0L) return(layout)
   desc   <- sub('^.*Description="(.*)".*$', "\\1", line[length(line)])
@@ -432,6 +443,10 @@ coerce_variants <- function(x,
   layout$gene        <- find("symbol", "gene_name", "gene")
   layout$impact      <- find("impact", "annotation_impact")
   layout$allele_num  <- find("allele_num")
+  # VEP, SnpEff ("AA.pos / AA.length") and bcftools names
+  layout$transcript  <- find("feature", "feature_id", "transcript")
+  layout$protein_pos <- find("protein_position", "aaposaalength",
+                             "amino_acid_change")
   if (tag == "BCSQ") layout$dna_change <- 7L
   layout
 }
@@ -454,11 +469,13 @@ coerce_variants <- function(x,
 }
 
 # Fills in gene and consequence from the first of ANN, CSQ and BCSQ that each
-# record has. `choose` is "first" or "most_severe".
+# record has, and adds protein_pos and transcript if any record has them. `choose` is "first" or "most_severe".
 .parse_ann_csq <- function(out, info_vec, header_lines = character(),
                            allele   = rep(1L, length(info_vec)),
                            site_alt = out$alt, choose = "first") {
-  todo <- !is.na(info_vec)
+  todo        <- !is.na(info_vec)
+  protein_pos <- rep(NA_integer_, length(info_vec))
+  transcript  <- rep(NA_character_, length(info_vec))
   for (tag in c("ANN", "CSQ", "BCSQ")) {
     # Anchored to the start of an INFO key, so that "CSQ" does not match "BCSQ"
     pattern <- paste0("^(?:.*;)?", tag, "=([^;]*).*$")
@@ -476,7 +493,24 @@ coerce_variants <- function(x,
     gene <- .pipe_field(picked, layout$gene)
     out$consequence[r] <- ifelse(is.na(csq), out$consequence[r], csq)
     out$gene[r]        <- ifelse(is.na(out$gene[r]), gene, out$gene[r])
+    protein_pos[r]     <- .first_residue(.pipe_field(picked, layout$protein_pos))
+    transcript[r]      <- .pipe_field(picked, layout$transcript)
   }
+  if (any(!is.na(protein_pos))) out$protein_pos <- protein_pos
+  if (any(!is.na(transcript)))  out$transcript  <- transcript
+  out
+}
+
+# First residue number in "175", "175/393" (position/length), "175-176",
+# "?-176" or bcftools' "175R>175H". NA if there is none.
+.first_residue <- function(x) {
+  x   <- sub("/.*$", "", x)
+  out <- rep(NA_integer_, length(x))
+  hit <- grepl("[0-9]", x)
+  out[hit] <- suppressWarnings(
+    as.integer(sub("^[^0-9]*([0-9]+).*$", "\\1", x[hit]))
+  )
+  out[!is.na(out) & out < 1L] <- NA_integer_
   out
 }
 
