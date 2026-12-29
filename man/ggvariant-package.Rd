@@ -8,7 +8,7 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-A simple, opinionated toolkit for visualizing genomic variant data using a 'ggplot2'-native grammar. Accepts VCF files or plain data frames and produces lollipop plots, consequence summaries, mutational spectrum charts, and cohort-level comparisons as standard 'ggplot2' objects. Designed for both wet-lab biologists and experienced bioinformaticians.
+A simple, opinionated toolkit for visualizing genomic variant data using a 'ggplot2'-native grammar. Accepts VCF files, MAF files or plain data frames and produces lollipop plots, consequence summaries, mutational spectrum charts, and cohort-level comparisons as standard 'ggplot2' objects. Designed for both wet-lab biologists and experienced bioinformaticians.
 }
 \references{
 Danecek P, Auton A, Abecasis G, et al.; 1000 Genomes Project Analysis
@@ -30,5 +30,15 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: Joash Joshua Ayo \email{joashjoshua789@gmail.com} (\href{https://orcid.org/0009-0007-1642-0172}{ORCID})
+
+Authors:
+\itemize{
+  \item Joash Joshua Ayo \email{joashjoshua789@gmail.com} (\href{https://orcid.org/0009-0007-1642-0172}{ORCID})
+}
+
+Other contributors:
+\itemize{
+  \item Mark Colley (INFO field expansion in read_vcf()) [contributor]
+}
 
 }
