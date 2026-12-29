@@ -72,6 +72,7 @@ variants <- coerce_variants(df,
 \code{\link[=read_vcf]{read_vcf()}}
 
 Other ggvariant input:
+\code{\link[=read_maf]{read_maf()}},
 \code{\link[=read_vcf]{read_vcf()}}
 }
 \concept{ggvariant input}

@@ -13,6 +13,7 @@ reference:
     function accepts.
   contents:
   - read_vcf
+  - read_maf
   - coerce_variants
   - gvf-methods
 

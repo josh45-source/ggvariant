@@ -61,7 +61,8 @@ the same tidy format instead.
 - **Reading and coercing variants** — `read_vcf()` parses VCF v4.x
   files, including gzipped and multi-sample files, and extracts SnpEff
   (`ANN`), VEP (`CSQ`) or bcftools (`BCSQ`) annotations automatically. Other INFO fields
-  can be added as columns with `info_fields`. `coerce_variants()` remaps
+  can be added as columns with `info_fields`. `read_maf()` reads the MAF
+  files in which many cancer cohorts are shared. `coerce_variants()` remaps
   an existing data frame’s columns onto the same format.
 - **Plots** — `plot_lollipop()`, `plot_consequence_summary()`,
   `plot_variant_spectrum()`, `plot_oncoprint()` (also
