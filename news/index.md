@@ -1,5 +1,12 @@
 # Changelog
 
+## ggvariant (development version)
+
+- `plot_consequence_summary(group_by = "gene")` reports the number of
+  genes actually shown in the plot title. Gene summaries remain
+  horizontal regardless of `flip`, as now documented
+  ([\#30](https://github.com/josh45-source/ggvariant/issues/30)).
+
 ## ggvariant 0.3.0
 
 This release reads MAF files, adds two plots of mutation patterns, and

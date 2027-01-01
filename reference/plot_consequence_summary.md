@@ -55,8 +55,9 @@ plot_consequence_summary(
 
 - flip:
 
-  Logical. If `TRUE`, flips coordinates for horizontal bars. Default
-  `FALSE`.
+  Logical. If `TRUE`, flips coordinates for horizontal bars when
+  `group_by = "consequence"`. Default `FALSE`. Gene summaries are always
+  horizontal, regardless of `flip`.
 
 - interactive:
 
@@ -86,7 +87,7 @@ Other ggvariant plots:
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [9ms]
+#> ✔ Reading VCF: example.vcf [12ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 

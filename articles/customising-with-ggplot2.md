@@ -8,7 +8,7 @@ library(ggplot2)
 vcf_file <- system.file("extdata", "example.vcf", package = "ggvariant")
 variants <- read_vcf(vcf_file)
 #> ℹ Reading VCF: example.vcf
-#> ✔ Reading VCF: example.vcf [22ms]
+#> ✔ Reading VCF: example.vcf [30ms]
 #> 
 #> Loaded 19 variant records across 7 chromosomes.
 ```
