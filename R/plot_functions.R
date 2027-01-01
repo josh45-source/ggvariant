@@ -14,8 +14,9 @@
 #'   total variant count. Default `10`.
 #' @param position `"stack"` (default) or `"fill"` (proportional) or
 #'   `"dodge"`.
-#' @param flip Logical. If `TRUE`, flips coordinates for horizontal bars.
-#'   Default `FALSE`.
+#' @param flip Logical. If `TRUE`, flips coordinates for horizontal bars when
+#'   `group_by = "consequence"`. Default `FALSE`. Gene summaries are always
+#'   horizontal, regardless of `flip`.
 #'
 #' @return A `ggplot` object.
 #'
@@ -89,10 +90,12 @@ plot_consequence_summary <- function(variants,
     top_genes    <- names(gene_totals)[seq_len(min(top_n, length(gene_totals)))]
     counts       <- counts[counts$gene %in% top_genes, ]
     counts$gene  <- factor(counts$gene, levels = rev(top_genes))
+    n_shown      <- length(top_genes)
 
     p <- .consequence_bar_plot(
       counts, x_var = "gene", palette = pal, position = position,
-      title  = paste0("Top ", top_n, " mutated genes"),
+      title  = sprintf("Top %d mutated gene%s", n_shown,
+                       if (n_shown == 1L) "" else "s"),
       x_lab  = "Gene",
       y_lab  = if (position == "fill") "Proportion" else "Count"
     ) + ggplot2::coord_flip()
