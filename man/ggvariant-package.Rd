@@ -31,4 +31,9 @@ Useful links:
 \author{
 \strong{Maintainer}: Joash Joshua Ayo \email{joashjoshua789@gmail.com} (\href{https://orcid.org/0009-0007-1642-0172}{ORCID})
 
+Other contributors:
+\itemize{
+  \item James Foote [contributor]
+}
+
 }
