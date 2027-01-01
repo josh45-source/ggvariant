@@ -35,8 +35,9 @@ total variant count. Default \code{10}.}
 \item{palette}{Named character vector of colours keyed by consequence.
 \code{NULL} uses the built-in \code{gv_palette("consequence")}.}
 
-\item{flip}{Logical. If \code{TRUE}, flips coordinates for horizontal bars.
-Default \code{FALSE}.}
+\item{flip}{Logical. If \code{TRUE}, flips coordinates for horizontal bars when
+\code{group_by = "consequence"}. Default \code{FALSE}. Gene summaries are always
+horizontal, regardless of \code{flip}.}
 
 \item{interactive}{Logical. If \code{TRUE}, returns a \code{plotly} interactive plot
 (requires the \code{plotly} package).}

@@ -8,6 +8,35 @@ test_that("plot_consequence_summary group_by = 'gene' shows top_n genes", {
   expect_length(levels(p$data$gene), 3L)
 })
 
+test_that("gene summary title reflects the genes actually shown", {
+  df <- data.frame(gene = c("BRCA2", "TP53", "TP53", NA),
+                   consequence = c("stop_gained", "missense_variant",
+                                   "stop_gained", "missense_variant"))
+  p <- plot_consequence_summary(df, group_by = "gene", top_n = 10)
+  expect_equal(p$labels$title, "Top 2 mutated genes")
+  expect_length(levels(p$data$gene), 2L)
+  expect_equal(sum(p$data$n), 3L)
+
+  df$sample <- c("S1", "S2", "S2", "S2")
+  p <- plot_consequence_summary(df, group_by = "gene", samples = "S2")
+  expect_equal(p$labels$title, "Top 1 mutated gene")
+  expect_equal(levels(p$data$gene), "TP53")
+
+  p <- plot_consequence_summary(df, group_by = "gene", top_n = 1)
+  expect_equal(p$labels$title, "Top 1 mutated gene")
+  expect_equal(levels(p$data$gene), "TP53")
+})
+
+test_that("gene summary is horizontal regardless of flip", {
+  df <- data.frame(gene = c("BRCA2", "TP53"),
+                   consequence = c("stop_gained", "missense_variant"))
+  horizontal <- plot_consequence_summary(df, group_by = "gene", flip = FALSE)
+  flipped <- plot_consequence_summary(df, group_by = "gene", flip = TRUE)
+  expect_s3_class(horizontal$coordinates, "CoordFlip")
+  expect_s3_class(flipped$coordinates, "CoordFlip")
+  expect_equal(horizontal$data, flipped$data)
+})
+
 test_that("plot_consequence_summary group_by = 'gene' errors with no gene column", {
   df <- data.frame(pos = 1:3, ref = "A", alt = "T", consequence = "SNV")
   expect_error(
