@@ -17,7 +17,8 @@ change**; see "Bug fixes" for the files concerned.
 * New `read_maf()` reads plain or gzipped MAF files, the format in which many
   cancer cohorts are shared (#18).
 * `read_vcf()` gains INFO field expansion: `info_fields` takes the names of
-  INFO fields to add as columns, or `"all"` (#2, thanks to M-Colley, #4).
+  INFO fields to add as columns, or `"all"` (#2, #4, thanks to
+  Mark Colley, @M-Colley).
   Fields declared `Number=A` are split so that each row of a multi-allelic site
   holds the value for its own allele.
 * `read_vcf()` gains an `annotation` argument: `"most_severe"` uses the most
