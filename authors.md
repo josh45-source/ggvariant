@@ -5,6 +5,8 @@
 - **Joash Joshua Ayo**. Author, maintainer.
   [](https://orcid.org/0009-0007-1642-0172)
 
+- **James Foote**. Contributor.
+
 ## Citation
 
 Source:
